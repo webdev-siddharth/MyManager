@@ -1,5 +1,11 @@
 package com.core2studio.mymanager.ui.screens.settings
 
+import android.app.Activity
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.core2studio.mymanager.theme.HeartwoodAlpha
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,12 +58,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 import com.core2studio.mymanager.ui.components.MyManagerCard
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,6 +78,7 @@ fun AppSettingsScreen(
     currencyCode: String = CurrencyUtils.DEFAULT_CURRENCY,
     onCurrencySelected: (String) -> Unit = {},
     onBack: () -> Unit = {},
+    onFaqClick: () -> Unit = {},
     settingsViewModel: SettingsViewModel,
     onAccountDeleted: () -> Unit = {}
 ) {
@@ -78,6 +90,7 @@ fun AppSettingsScreen(
     var deleteResultMessage by remember { mutableStateOf<String?>(null) }
     var deleteResultSuccess by remember { mutableStateOf(false) }
     var showResultDialog by remember { mutableStateOf(false) }
+    var deleteGoogleError by remember { mutableStateOf<String?>(null) }
 
     // Leave the signed-in tree only after the user has seen the result, otherwise
     // the dialog unmounts with the screen and the outcome is never shown.
@@ -89,15 +102,74 @@ fun AppSettingsScreen(
         if (wasSuccess) onAccountDeleted()
     }
 
+    val context = LocalContext.current
+    val googleWebClientId = stringResource(R.string.google_web_client_id)
+    val requiresGoogleVerification = settingsViewModel.requiresGoogleVerification()
+
+    val googleSignInClient = remember(googleWebClientId) {
+        GoogleSignIn.getClient(
+            context,
+            GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(googleWebClientId)
+                .requestEmail()
+                .build()
+        )
+    }
+
+    val googleDeleteLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            try {
+                val account = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+                    .getResult(ApiException::class.java)
+                val idToken = account.idToken
+                if (idToken == null) {
+                    isDeleting = false
+                    deleteGoogleError = context.getString(R.string.account_google_signin_token_error)
+                } else {
+                    settingsViewModel.deleteAccountWithGoogle(idToken) { success, message ->
+                        isDeleting = false
+                        deletePassword = ""
+                        deleteResultMessage = message
+                        deleteResultSuccess = success
+                        showDeleteAccountDialog = false
+                        showResultDialog = true
+                    }
+                }
+            } catch (e: ApiException) {
+                Log.e("AppSettingsScreen", "Google reauthentication failed: ${e.statusCode}", e)
+                isDeleting = false
+                deleteGoogleError = context.getString(
+                    if (e.statusCode == 12501) {
+                        R.string.app_settings_delete_google_cancelled
+                    } else {
+                        R.string.app_settings_delete_google_failed
+                    }
+                )
+            } catch (e: Exception) {
+                Log.e("AppSettingsScreen", "Google reauthentication failed", e)
+                isDeleting = false
+                deleteGoogleError = context.getString(R.string.app_settings_delete_google_failed)
+            }
+        } else {
+            isDeleting = false
+            // Plain back-out has no data; only show an error when Play Services returned one.
+            if (result.resultCode != Activity.RESULT_CANCELED || result.data != null) {
+                deleteGoogleError = context.getString(R.string.app_settings_delete_google_failed)
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.settings_back_desc)
                         )
                     }
                 },
@@ -110,7 +182,6 @@ fun AppSettingsScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        val context = LocalContext.current
         val versionName = try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         } catch (_: Exception) { "" }
@@ -137,7 +208,7 @@ fun AppSettingsScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Appearance",
+                        text = stringResource(R.string.app_settings_appearance),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -150,17 +221,17 @@ fun AppSettingsScreen(
                         selected = themeMode == 0,
                         onClick = { onThemeModeSelected(0) },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3)
-                    ) { Text("System") }
+                    ) { Text(stringResource(R.string.app_settings_theme_system)) }
                     SegmentedButton(
                         selected = themeMode == 1,
                         onClick = { onThemeModeSelected(1) },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3)
-                    ) { Text("Light") }
+                    ) { Text(stringResource(R.string.app_settings_theme_light)) }
                     SegmentedButton(
                         selected = themeMode == 2,
                         onClick = { onThemeModeSelected(2) },
                         shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3)
-                    ) { Text("Dark") }
+                    ) { Text(stringResource(R.string.app_settings_theme_dark)) }
                 }
             }
 
@@ -180,7 +251,7 @@ fun AppSettingsScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Currency",
+                            text = stringResource(R.string.app_settings_currency),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -205,29 +276,32 @@ fun AppSettingsScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "About",
+                        text = stringResource(R.string.app_settings_about),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "MyManager",
+                    text = stringResource(R.string.app_settings_app_name),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "A business management app for business owners.",
+                    text = stringResource(R.string.app_settings_about_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Version $versionName",
+                    text = stringResource(R.string.app_settings_version, versionName ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            // Help & Support Section
+            HelpSupportCard(onFaqClick = onFaqClick)
 
             // Dangerous Zone Section
             MyManagerCard(
@@ -248,20 +322,23 @@ fun AppSettingsScreen(
                             tint = MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = "Dangerous Zone",
+                            text = stringResource(R.string.app_settings_dangerous_zone),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.error
                         )
                     }
 
                     Text(
-                        text = "Irreversible actions that permanently delete your data.",
+                        text = stringResource(R.string.app_settings_dangerous_zone_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     MyManagerCard(
-                        onClick = { showDeleteAccountDialog = true },
+                        onClick = {
+                            deleteGoogleError = null
+                            showDeleteAccountDialog = true
+                        },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -275,12 +352,12 @@ fun AppSettingsScreen(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Delete Account",
+                                    text = stringResource(R.string.app_settings_delete_account),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.error
                                 )
                                 Text(
-                                    text = "Permanently delete your account and all data",
+                                    text = stringResource(R.string.app_settings_delete_account_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -297,7 +374,7 @@ fun AppSettingsScreen(
     if (showCurrencyDialog) {
         AlertDialog(
             onDismissRequest = { showCurrencyDialog = false },
-            title = { Text("Select Currency") },
+            title = { Text(stringResource(R.string.app_settings_select_currency)) },
             text = {
                 Column(
                     modifier = Modifier
@@ -336,7 +413,7 @@ fun AppSettingsScreen(
                             if (currency.code == currencyCode) {
                                 Icon(
                                     imageVector = Icons.Filled.Check,
-                                    contentDescription = "Selected",
+                                    contentDescription = stringResource(R.string.app_settings_selected_desc),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -346,7 +423,7 @@ fun AppSettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showCurrencyDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.settings_cancel))
                 }
             }
         )
@@ -354,8 +431,15 @@ fun AppSettingsScreen(
 
     if (showDeleteAccountDialog) {
         AlertDialog(
-            onDismissRequest = { showDeleteAccountDialog = false; deleteConfirmationText = ""; deletePassword = "" },
-            title = { Text("Delete Account") },
+            onDismissRequest = {
+                if (!isDeleting) {
+                    showDeleteAccountDialog = false
+                    deleteConfirmationText = ""
+                    deletePassword = ""
+                    deleteGoogleError = null
+                }
+            },
+            title = { Text(stringResource(R.string.app_settings_delete_account)) },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -368,24 +452,24 @@ fun AppSettingsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Warning,
-                            contentDescription = "Warning",
+                            contentDescription = stringResource(R.string.app_settings_warning_desc),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(48.dp)
                         )
                     }
                     Text(
-                        text = "This action is irreversible and will permanently delete:",
+                        text = stringResource(R.string.app_settings_delete_irreversible_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         listOf(
-                            "Your account and profile",
-                            "All products, categories, and images",
-                            "All clients and their order history",
-                            "All orders, payments, and invoices",
-                            "Business information and logo"
+                            stringResource(R.string.app_settings_delete_item_account),
+                            stringResource(R.string.app_settings_delete_item_products),
+                            stringResource(R.string.app_settings_delete_item_clients),
+                            stringResource(R.string.app_settings_delete_item_orders),
+                            stringResource(R.string.app_settings_delete_item_business)
                         ).forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -406,7 +490,7 @@ fun AppSettingsScreen(
                         }
                     }
                     Text(
-                        text = "Type \"DELETE\" to confirm:",
+                        text = stringResource(R.string.app_settings_delete_type_confirm),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -414,7 +498,7 @@ fun AppSettingsScreen(
                         value = deleteConfirmationText,
                         onValueChange = { deleteConfirmationText = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("DELETE") },
+                        placeholder = { Text(stringResource(R.string.app_settings_delete_placeholder)) },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType = KeyboardType.Text,
                             capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters
@@ -422,60 +506,106 @@ fun AppSettingsScreen(
                         visualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
                         singleLine = true
                     )
-                    Text(
-                        text = "Enter your password to verify identity:",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = deletePassword,
-                        onValueChange = { deletePassword = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Password") },
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                            keyboardType = KeyboardType.Password
-                        ),
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        singleLine = true
-                    )
+                    if (requiresGoogleVerification) {
+                        Text(
+                            text = stringResource(R.string.app_settings_delete_google_verify_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.app_settings_delete_google_verify_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        deleteGoogleError?.let { message ->
+                            Text(
+                                text = message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.app_settings_password_verify_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = deletePassword,
+                            onValueChange = { deletePassword = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text(stringResource(R.string.app_settings_password_placeholder)) },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = KeyboardType.Password
+                            ),
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            singleLine = true
+                        )
+                    }
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        if (deleteConfirmationText.uppercase() == "DELETE" && deletePassword.isNotEmpty()) {
-                            showDeleteAccountDialog = false
+                        val confirmed = deleteConfirmationText.uppercase() == "DELETE"
+                        if (confirmed && requiresGoogleVerification) {
+                            isDeleting = true
+                            deleteGoogleError = null
+                            googleSignInClient.signOut().addOnCompleteListener {
+                                googleDeleteLauncher.launch(googleSignInClient.signInIntent)
+                            }
+                        } else if (confirmed && deletePassword.isNotEmpty()) {
                             isDeleting = true
                             settingsViewModel.deleteAccount(deletePassword) { success, message ->
                                 isDeleting = false
                                 deletePassword = ""
                                 deleteResultMessage = message
                                 deleteResultSuccess = success
+                                showDeleteAccountDialog = false
                                 showResultDialog = true
                             }
                         }
                     },
-                    enabled = deleteConfirmationText.uppercase() == "DELETE" && deletePassword.isNotEmpty() && !isDeleting,
+                    enabled = deleteConfirmationText.uppercase() == "DELETE" &&
+                        (requiresGoogleVerification || deletePassword.isNotEmpty()) &&
+                        !isDeleting,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
-                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = HeartwoodAlpha.Disabled),
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
                     if (isDeleting) {
                         com.core2studio.mymanager.ui.components.ButtonLoadingIndicator(
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Deleting...")
+                        Text(stringResource(R.string.app_settings_deleting), color = MaterialTheme.colorScheme.onSurface)
                     } else {
-                        Text("Delete Account")
+                        Text(
+                            stringResource(
+                                if (requiresGoogleVerification) {
+                                    R.string.app_settings_delete_google_verify_button
+                                } else {
+                                    R.string.app_settings_delete_account
+                                }
+                            )
+                        )
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteAccountDialog = false; deleteConfirmationText = ""; deletePassword = "" }) {
-                    Text("Cancel")
+                TextButton(
+                    enabled = !isDeleting,
+                    onClick = {
+                        showDeleteAccountDialog = false
+                        deleteConfirmationText = ""
+                        deletePassword = ""
+                        deleteGoogleError = null
+                    }
+                ) {
+                    Text(stringResource(R.string.settings_cancel))
                 }
             }
         )
@@ -484,17 +614,17 @@ fun AppSettingsScreen(
     if (showResultDialog) {
         AlertDialog(
             onDismissRequest = dismissResultDialog,
-            title = { Text("Account Deletion") },
+            title = { Text(stringResource(R.string.app_settings_account_deletion_title)) },
             text = {
                 Text(
-                    text = deleteResultMessage ?: "Unknown result",
+                    text = deleteResultMessage ?: stringResource(R.string.app_settings_unknown_result),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
             confirmButton = {
                 TextButton(onClick = dismissResultDialog) {
-                    Text("OK")
+                    Text(stringResource(R.string.app_settings_ok))
                 }
             }
         )

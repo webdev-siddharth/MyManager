@@ -4,6 +4,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.firestore.FirestoreClientRepository
 import com.core2studio.mymanager.data.firestore.FirestoreOrderRepository
@@ -24,11 +26,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.encodeToString
 
 data class OrderUiState(
     val orders: List<Order> = emptyList(),
+    val isLoading: Boolean = true,
     val searchQuery: String = "",
     val filteredOrders: List<Order> = emptyList(),
     val clients: Map<String, Client> = emptyMap(),
@@ -49,7 +50,8 @@ class OrderViewModel(
     private val firestoreOrderRepository: FirestoreOrderRepository,
     private val firestoreClientRepository: FirestoreClientRepository,
     private val authRepository: AuthRepository,
-    private val invoiceGenerator: InvoiceGenerator
+    private val invoiceGenerator: InvoiceGenerator,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OrderUiState())
@@ -87,7 +89,7 @@ class OrderViewModel(
         viewModelScope.launch {
             launch {
                 orderRepository.getAllOrders().collect { orders ->
-                    _uiState.value = _uiState.value.copy(orders = orders)
+                    _uiState.value = _uiState.value.copy(orders = orders, isLoading = false)
                     performSearch(_uiState.value.searchQuery)
                 }
             }
@@ -123,48 +125,7 @@ class OrderViewModel(
                 Client(name = name, phone = phone, email = email, address = address)
             ).onFailure { e ->
                 Log.e(TAG, "Failed to add client", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to save client: ${e.message}")
-            }
-        }
-    }
-
-    fun addOrder(
-        clientId: String,
-        productName: String,
-        quantity: Int,
-        unitPrice: Double,
-        amount: Double,
-        paidAmount: Double,
-        status: String,
-        paymentMethod: String,
-        customFields: Map<String, String>,
-        notes: String
-    ) {
-        viewModelScope.launch {
-            val uid = authRepository.userId ?: return@launch
-            val customFieldsJson = try {
-                Json.encodeToString(customFields)
-            } catch (e: Exception) {
-                "{}"
-            }
-
-            firestoreOrderRepository.insertOrder(
-                uid,
-                Order(
-                    clientId = clientId,
-                    productName = productName,
-                    quantity = quantity,
-                    unitPrice = unitPrice,
-                    amount = amount,
-                    paidAmount = paidAmount,
-                    status = status,
-                    paymentMethod = paymentMethod,
-                    customFields = customFieldsJson,
-                    notes = notes
-                )
-            ).onFailure { e ->
-                Log.e(TAG, "Failed to add order", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to save order: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.client_save_failed, e.message ?: ""))
             }
         }
     }
@@ -174,7 +135,7 @@ class OrderViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreOrderRepository.deleteOrder(uid, order).onFailure { e ->
                 Log.e(TAG, "Failed to delete order", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to delete order: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.order_delete_failed, e.message ?: ""))
             }
         }
     }
@@ -184,7 +145,7 @@ class OrderViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreOrderRepository.updateOrder(uid, order).onFailure { e ->
                 Log.e(TAG, "Failed to update order", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update order: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.order_update_failed, e.message ?: ""))
             }
         }
     }
@@ -209,7 +170,7 @@ class OrderViewModel(
     fun generateInvoice(order: Order) {
         viewModelScope.launch {
             val client = _uiState.value.clients[order.clientId] ?: run {
-                _uiState.value = _uiState.value.copy(invoiceMessage = "Client not found")
+                _uiState.value = _uiState.value.copy(invoiceMessage = context.getString(R.string.client_not_found))
                 return@launch
             }
             val productName = order.productName.ifBlank { null }
@@ -234,9 +195,9 @@ class OrderViewModel(
 
             _uiState.value = _uiState.value.copy(
                 invoiceMessage = if (result != null) {
-                    "Invoice saved to Downloads: ${result.fileName}"
+                    context.getString(R.string.invoice_saved_to_downloads, result.fileName)
                 } else {
-                    "Failed to generate invoice"
+                    context.getString(R.string.invoice_generate_failed)
                 },
                 invoiceUri = result?.uri
             )

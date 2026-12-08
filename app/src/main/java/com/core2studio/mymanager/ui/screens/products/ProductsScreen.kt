@@ -55,9 +55,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Product
 import com.core2studio.mymanager.ui.components.EmptyState
 import com.core2studio.mymanager.ui.components.LoadingIndicator
@@ -78,7 +81,7 @@ fun ProductsScreen(
     onShareProduct: (Product) -> Unit = {},
     onShareProducts: (List<Product>) -> Unit = {},
     products: List<Product> = emptyList(),
-    categoryName: String = "Products",
+    categoryName: String = stringResource(R.string.products_title),
     cartCount: Int = 0,
     onDeleteProduct: (Product) -> Unit = {},
     onDeleteProducts: (List<Product>) -> Unit = {},
@@ -102,7 +105,7 @@ fun ProductsScreen(
         topBar = {
             if (isSelectionMode) {
                 MyManagerTopBar(
-                    title = "${selectedProductIds.size} selected",
+                    title = pluralStringResource(R.plurals.products_selected_count, selectedProductIds.size, selectedProductIds.size),
                     onBackClick = {
                         isSelectionMode = false
                         selectedProductIds = emptySet()
@@ -113,21 +116,21 @@ fun ProductsScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Filled.SelectAll,
-                                contentDescription = "Select All",
+                                contentDescription = stringResource(R.string.products_select_all_desc),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { onShareProducts(selectedProducts) }) {
                             Icon(
                                 imageVector = Icons.Filled.Share,
-                                contentDescription = "Share selected",
+                                contentDescription = stringResource(R.string.products_share_selected_desc),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showBatchDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Filled.Delete,
-                                contentDescription = "Delete selected",
+                                contentDescription = stringResource(R.string.products_delete_selected_desc),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -150,7 +153,7 @@ fun ProductsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.ShoppingCart,
-                                    contentDescription = "Cart",
+                                    contentDescription = stringResource(R.string.products_cart_desc),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -164,7 +167,7 @@ fun ProductsScreen(
                 MyManagerFAB(
                     onClick = { onAddProduct(categoryId) },
                     icon = Icons.Filled.Add,
-                    text = "Add Product"
+                    text = stringResource(R.string.products_add)
                 )
             }
         },
@@ -184,7 +187,7 @@ fun ProductsScreen(
             )
         } else if (products.isEmpty()) {
             EmptyState(
-                message = "No products in this category yet",
+                message = stringResource(R.string.products_empty_category),
 //                actionLabel = "Add Product",
 //                onAction = { onAddProduct(categoryId) },
                 modifier = Modifier
@@ -250,7 +253,7 @@ fun ProductsScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Image,
-                                        contentDescription = "No image",
+                                        contentDescription = stringResource(R.string.products_no_image_desc),
                                         tint = MaterialTheme.colorScheme.outlineVariant,
                                         modifier = Modifier.fillMaxSize(0.4f)
                                     )
@@ -278,7 +281,6 @@ fun ProductsScreen(
                                 if (!isSelectionMode) {
                                     FloatingActionButton(
                                         onClick = { onAddToCart(product) },
-                                        modifier = Modifier.size(32.dp),
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
                                         shape = CircleShape,
@@ -289,8 +291,8 @@ fun ProductsScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.ShoppingCart,
-                                            contentDescription = "Add to cart",
-                                            modifier = Modifier.size(16.dp)
+                                            contentDescription = stringResource(R.string.products_add_to_cart_desc),
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
@@ -328,7 +330,7 @@ fun ProductsScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.MoreVert,
-                                    contentDescription = "More options",
+                                    contentDescription = stringResource(R.string.products_more_options_desc),
                                     modifier = Modifier.padding(6.dp),
                                     tint = MaterialTheme.colorScheme.onSurface
                                 )
@@ -339,7 +341,7 @@ fun ProductsScreen(
                                 onDismissRequest = { expandedProductId = null }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Edit") },
+                                    text = { Text(stringResource(R.string.products_edit)) },
                                     onClick = {
                                         expandedProductId = null
                                         onEditProduct(product.id)
@@ -353,7 +355,7 @@ fun ProductsScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                    text = { Text(stringResource(R.string.products_delete), color = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         expandedProductId = null
                                         showDeleteDialog = product
@@ -367,7 +369,7 @@ fun ProductsScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Select") },
+                                    text = { Text(stringResource(R.string.products_select)) },
                                     onClick = {
                                         expandedProductId = null
                                         isSelectionMode = true
@@ -382,7 +384,7 @@ fun ProductsScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Share") },
+                                    text = { Text(stringResource(R.string.products_share)) },
                                     onClick = {
                                         expandedProductId = null
                                         onShareProduct(product)
@@ -406,19 +408,19 @@ fun ProductsScreen(
     showDeleteDialog?.let { product ->
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
-            title = { Text("Delete Product") },
-            text = { Text("Are you sure you want to delete \"${product.name}\"? This action cannot be undone.") },
+            title = { Text(stringResource(R.string.products_delete_title)) },
+            text = { Text(stringResource(R.string.products_delete_message, product.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteProduct(product)
                     showDeleteDialog = null
                 }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.products_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) {
-                    Text("Cancel")
+                    TextButton(onClick = { showDeleteDialog = null }) {
+                        Text(stringResource(R.string.products_cancel))
                 }
             }
         )
@@ -427,10 +429,10 @@ fun ProductsScreen(
     if (showBatchDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showBatchDeleteDialog = false },
-            title = { Text("Delete Products") },
+            title = { Text(stringResource(R.string.products_batch_delete_title)) },
             text = {
                 Text(
-                    "Are you sure you want to delete ${selectedProducts.size} product(s)? This action cannot be undone."
+                    pluralStringResource(R.plurals.products_batch_delete_message, selectedProducts.size, selectedProducts.size)
                 )
             },
             confirmButton = {
@@ -440,12 +442,12 @@ fun ProductsScreen(
                     isSelectionMode = false
                     showBatchDeleteDialog = false
                 }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.products_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showBatchDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.products_cancel))
                 }
             }
         )

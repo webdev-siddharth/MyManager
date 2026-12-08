@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -41,6 +42,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
+import androidx.compose.ui.res.stringResource
+import com.core2studio.mymanager.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +54,8 @@ fun GstSettingsScreen(
     hasGstin: Boolean,
     gstEnabled: Boolean = false,
     onSave: (gstEnabled: Boolean, pricingMode: String, rate: Int, type: String) -> Unit,
+    message: String? = null,
+    onClearMessage: () -> Unit = {},
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -63,8 +68,14 @@ fun GstSettingsScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "GST Settings",
+                title = stringResource(R.string.gst_settings_title),
                 onBackClick = onBack
+            )
+        },
+        snackbarHost = {
+            com.core2studio.mymanager.ui.components.ErrorSnackbarHost(
+                errorMessage = message,
+                onDismissError = onClearMessage
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -74,18 +85,19 @@ fun GstSettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // Master toggle
-            SettingsCard(title = "Enable GST") {
+            SettingsCard(title = stringResource(R.string.gst_enable_title)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Apply GST to orders and invoices",
+                        text = stringResource(R.string.gst_enable_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -114,14 +126,14 @@ fun GstSettingsScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "GSTIN Required",
+                                text = stringResource(R.string.gst_gstin_required_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "GST settings are only available after adding a GSTIN in Business Info.",
+                            text = stringResource(R.string.gst_gstin_required_message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -131,10 +143,10 @@ fun GstSettingsScreen(
 
             if (enabled) {
             // Section 1: GST Pricing Mode
-            SettingsCard(title = "GST Pricing Mode") {
+            SettingsCard(title = stringResource(R.string.gst_pricing_mode_title)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "Inclusive: Price shown includes GST. Exclusive: GST added on top.",
+                        stringResource(R.string.gst_pricing_mode_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -145,7 +157,7 @@ fun GstSettingsScreen(
                         FilterChip(
                             selected = pricingMode == "INCLUSIVE",
                             onClick = { pricingMode = "INCLUSIVE" },
-                            label = { Text("Tax Inclusive") },
+                            label = { Text(stringResource(R.string.gst_tax_inclusive)) },
                             leadingIcon = { if (pricingMode == "INCLUSIVE") Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -157,7 +169,7 @@ fun GstSettingsScreen(
                         FilterChip(
                             selected = pricingMode == "EXCLUSIVE",
                             onClick = { pricingMode = "EXCLUSIVE" },
-                            label = { Text("Tax Exclusive") },
+                            label = { Text(stringResource(R.string.gst_tax_exclusive)) },
                             leadingIcon = { if (pricingMode == "EXCLUSIVE") Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -171,16 +183,16 @@ fun GstSettingsScreen(
             }
 
             // Section 2: GST Rate
-            SettingsCard(title = "GST Rate") {
+            SettingsCard(title = stringResource(R.string.gst_rate_title)) {
                 ExposedDropdownMenuBox(
                     expanded = rateExpanded,
                     onExpandedChange = { rateExpanded = !rateExpanded }
                 ) {
                     OutlinedTextField(
-                        value = "${rate}%",
+                        value = stringResource(R.string.gst_rate_percent, rate),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Select GST Rate") },
+                        label = { Text(stringResource(R.string.gst_rate_label)) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(),
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = rateExpanded) }
                     )
@@ -189,17 +201,17 @@ fun GstSettingsScreen(
                         onDismissRequest = { rateExpanded = false }
                     ) {
                         val gstRateOptions = listOf(
-                            Triple(0, "Essential items", ""),
-                            Triple(3, "Gold & Silver", ""),
-                            Triple(5, "Daily necessities", ""),
-                            Triple(18, "electronics, services, and most items", ""),
-                            Triple(40, "Luxury & sin goods", "")
+                            Triple(0, stringResource(R.string.gst_rate_desc_essential), ""),
+                            Triple(3, stringResource(R.string.gst_rate_desc_gold), ""),
+                            Triple(5, stringResource(R.string.gst_rate_desc_daily), ""),
+                            Triple(18, stringResource(R.string.gst_rate_desc_general), ""),
+                            Triple(40, stringResource(R.string.gst_rate_desc_luxury), "")
                         )
                         gstRateOptions.forEach { (r, desc, _) ->
                             DropdownMenuItem(
                                 text = {
                                     Column {
-                                        Text("${r}%")
+                                        Text(stringResource(R.string.gst_rate_percent, r))
                                         Text(
                                             desc,
                                             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
@@ -215,10 +227,10 @@ fun GstSettingsScreen(
             }
 
             // Section 3: GST Type
-            SettingsCard(title = "GST Type") {
+            SettingsCard(title = stringResource(R.string.gst_type_title)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "CGST+SGST for intra-state sales. IGST for inter-state sales.",
+                        stringResource(R.string.gst_type_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -229,7 +241,7 @@ fun GstSettingsScreen(
                         FilterChip(
                             selected = type == "CGST_SGST",
                             onClick = { type = "CGST_SGST" },
-                            label = { Text("CGST + SGST (Intra-state)") },
+                            label = { Text(stringResource(R.string.gst_type_intra)) },
                             leadingIcon = { if (type == "CGST_SGST") Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -241,7 +253,7 @@ fun GstSettingsScreen(
                         FilterChip(
                             selected = type == "IGST",
                             onClick = { type = "IGST" },
-                            label = { Text("IGST (Inter-state)") },
+                            label = { Text(stringResource(R.string.gst_type_inter)) },
                             leadingIcon = { if (type == "IGST") Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.onPrimary) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -264,7 +276,7 @@ fun GstSettingsScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
             ) {
-                Text("Save GST Settings", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.gst_save), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

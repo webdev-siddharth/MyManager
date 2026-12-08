@@ -1,5 +1,8 @@
 package com.core2studio.mymanager.ui.screens.cart
 
+
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -32,7 +36,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,19 +54,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Client
 import com.core2studio.mymanager.data.local.entity.OrderItemDraft
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 import com.core2studio.mymanager.ui.components.ButtonLoadingIndicator
 import com.core2studio.mymanager.ui.components.ClientPickerField
+import com.core2studio.mymanager.ui.components.DottedDivider
+import com.core2studio.mymanager.ui.components.EmptyState
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
 import com.core2studio.mymanager.ui.components.PaymentSection
 import com.core2studio.mymanager.ui.components.PricingSummaryCard
 import com.core2studio.mymanager.ui.components.SectionCard
 import com.core2studio.mymanager.ui.screens.clients.AddClientDialog
-import com.core2studio.mymanager.ui.screens.orders.dashedBorder
+import com.core2studio.mymanager.ui.components.dashedBorder
 import com.core2studio.mymanager.utils.TaxCalculator
 
 @Composable
@@ -97,7 +104,7 @@ fun CheckoutScreen(
     var referenceNumber by remember { mutableStateOf("") }
 
     var notes by remember { mutableStateOf("") }
-    var customFields by remember { mutableStateOf(mapOf<String, String>()) }
+    var customFields by remember { mutableStateOf(listOf<Pair<String, String>>()) }
     var additionalExpanded by remember { mutableStateOf(false) }
 
     val hasGstin = gstEnabled && gstin.isNotBlank()
@@ -167,8 +174,8 @@ fun CheckoutScreen(
     if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { showSuccessDialog = false },
-            title = { Text("Order Placed!") },
-            text = { Text("Your order has been created successfully and will appear on the Orders page.") },
+            title = { Text(stringResource(R.string.checkout_success_title)) },
+            text = { Text(stringResource(R.string.checkout_success_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -176,7 +183,7 @@ fun CheckoutScreen(
                         onBack()
                     }
                 ) {
-                    Text("OK", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.checkout_ok), color = MaterialTheme.colorScheme.primary)
                 }
             }
         )
@@ -195,7 +202,7 @@ fun CheckoutScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "Checkout",
+                title = stringResource(R.string.checkout_title),
                 onBackClick = onBack
             )
         },
@@ -209,7 +216,7 @@ fun CheckoutScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Payable", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.checkout_payable), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             "$currencySymbol$roundedGrandTotal",
                             style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -219,7 +226,7 @@ fun CheckoutScreen(
                         onClick = {
                             clientError = selectedClientId.isBlank()
                             if (!clientError && uiState.cartItems.isNotEmpty()) {
-                                val allCustomFields = customFields.toMutableMap()
+                                val allCustomFields = customFields.toMap().toMutableMap()
                                 if (referenceNumber.isNotBlank()) {
                                     allCustomFields["referenceNumber"] = referenceNumber
                                 }
@@ -258,7 +265,7 @@ fun CheckoutScreen(
                         if (uiState.isCheckingOut) {
                             ButtonLoadingIndicator(modifier = Modifier.size(20.dp))
                         } else {
-                            Text("Place Order", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.checkout_place_order), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -272,14 +279,15 @@ fun CheckoutScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Section 1: Client
             SectionCard(
-                title = "Client",
+                title = stringResource(R.string.checkout_client_section),
                 icon = Icons.Filled.People,
-                subtitle = "Select a client for this order"
+                subtitle = stringResource(R.string.checkout_client_subtitle)
             ) {
                 ClientPickerField(
                     clients = clients,
@@ -293,7 +301,7 @@ fun CheckoutScreen(
                 )
                 if (clientError) {
                     Text(
-                        "Please select a client",
+                        stringResource(R.string.checkout_select_client_error),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -302,24 +310,28 @@ fun CheckoutScreen(
 
             // Section 2: Order Items (read-only cart)
             SectionCard(
-                title = "Order Items",
+                title = stringResource(R.string.checkout_items_section),
                 icon = Icons.Filled.ShoppingBag,
-                subtitle = "Items from your cart"
+                subtitle = stringResource(R.string.checkout_items_subtitle)
             ) {
-                if (uiState.cartItems.isEmpty()) {
-                    Text(
-                        "Cart is empty",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (uiState.isLoading && uiState.cartItems.isEmpty()) {
+                    com.core2studio.mymanager.ui.components.LoadingIndicator()
+                } else if (uiState.cartItems.isEmpty()) {
+                    EmptyState(
+                        message = stringResource(R.string.cart_empty),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 } else {
-                    uiState.cartItems.forEach { item ->
+                    uiState.cartItems.forEachIndexed { index, item ->
+                        if (index > 0) {
+                            DottedDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "${item.productName} × ${item.quantity}",
+                                text = stringResource(R.string.checkout_item_line, item.productName, item.quantity),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
@@ -336,9 +348,9 @@ fun CheckoutScreen(
 
             // Section 3: Pricing Summary
             SectionCard(
-                title = "Pricing",
+                title = stringResource(R.string.checkout_pricing_section),
                 icon = Icons.Filled.Calculate,
-                subtitle = "Order summary and tax calculation"
+                subtitle = stringResource(R.string.checkout_pricing_subtitle)
             ) {
                 PricingSummaryCard(
                     subtotal = subtotal,
@@ -366,9 +378,9 @@ fun CheckoutScreen(
 
             // Section 4: Payment
             SectionCard(
-                title = "Payment",
+                title = stringResource(R.string.checkout_payment_section),
                 icon = Icons.Filled.Wallet,
-                subtitle = "Record payment details for this order"
+                subtitle = stringResource(R.string.checkout_payment_subtitle)
             ) {
                 PaymentSection(
                     status = status,
@@ -386,29 +398,25 @@ fun CheckoutScreen(
 
             // Section 5: Additional Details (collapsible)
             SectionCard(
-                title = "Additional Details",
-                subtitle = "Add any extra information for this order",
+                title = stringResource(R.string.checkout_additional_section),
+                subtitle = stringResource(R.string.checkout_additional_subtitle),
                 isCollapsible = true,
                 isExpanded = additionalExpanded,
                 onToggle = { additionalExpanded = !additionalExpanded }
             ) {
                 // Notes
-                Text("Notes", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                Text("Add a note for this order (optional)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.checkout_notes_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.checkout_notes_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { if (it.length <= 300) notes = it },
-                    placeholder = { Text("Write a note...") },
+                    placeholder = { Text(stringResource(R.string.checkout_notes_placeholder)) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
                     maxLines = 6,
-                    supportingText = { Text("${notes.length}/300") },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        cursorColor = MaterialTheme.colorScheme.primary
-                    )
+                    supportingText = { Text(stringResource(R.string.checkout_notes_counter, notes.length)) },
+                    colors = appTextFieldColors()
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -416,15 +424,12 @@ fun CheckoutScreen(
                 Spacer(Modifier.height(16.dp))
 
                 // Custom Fields
-                Text("Custom Fields", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                Text("Add custom information fields (optional)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.checkout_custom_fields_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.checkout_custom_fields_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
 
-                val entriesList = customFields.entries.toList()
-                entriesList.forEachIndexed { index, entry ->
+                customFields.forEachIndexed { index, (k, v) ->
                     key(index) {
-                        val k = entry.key
-                        val v = entry.value
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -438,40 +443,31 @@ fun CheckoutScreen(
                                 OutlinedTextField(
                                     value = k,
                                     onValueChange = { newKey ->
-                                        val newMap = linkedMapOf<String, String>()
-                                        customFields.entries.forEachIndexed { i, (key, value) ->
-                                            if (i == index) newMap[newKey] = value
-                                            else newMap[key] = value
+                                        customFields = customFields.mapIndexed { i, (key, value) ->
+                                            if (i == index) newKey to value else key to value
                                         }
-                                        customFields = newMap
                                     },
-                                    placeholder = { Text("Field Label") },
+                                    placeholder = { Text(stringResource(R.string.checkout_field_label)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                        cursorColor = MaterialTheme.colorScheme.primary
-                                    )
+                                    colors = appTextFieldColors()
                                 )
                                 OutlinedTextField(
                                     value = v,
                                     onValueChange = { newValue ->
-                                        customFields = customFields + (k to newValue)
+                                        customFields = customFields.mapIndexed { i, (key, value) ->
+                                            if (i == index) key to newValue else key to value
+                                        }
                                     },
-                                    placeholder = { Text("Value") },
+                                    placeholder = { Text(stringResource(R.string.checkout_field_value)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                        cursorColor = MaterialTheme.colorScheme.primary
-                                    )
+                                    colors = appTextFieldColors()
                                 )
                                 IconButton(onClick = {
-                                    customFields = customFields - k
+                                    customFields = customFields.filterIndexed { i, _ -> i != index }
                                 }) {
-                                    Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.checkout_remove_field_desc), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -493,7 +489,7 @@ fun CheckoutScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(4.dp))
-                    Text("Add Custom Field", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.checkout_add_custom_field), color = MaterialTheme.colorScheme.primary)
                 }
             }
 

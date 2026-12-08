@@ -1,5 +1,7 @@
 package com.core2studio.mymanager.ui.screens.products
 
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -40,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,11 +56,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Product
+import com.core2studio.mymanager.ui.components.EmptyState
 import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
 import com.core2studio.mymanager.data.utils.CurrencyUtils
@@ -73,6 +78,7 @@ fun ProductDetailScreen(
     onRemoveImage: (String) -> Unit,
     onAddToCart: (Product, Int) -> Unit = { _, _ -> },
     isUploading: Boolean = false,
+    isDetailLoading: Boolean = true,
     errorMessage: String? = null,
     onDismissError: () -> Unit = {}
 ) {
@@ -103,8 +109,8 @@ fun ProductDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete Product") },
-            text = { Text("Are you sure you want to delete this product?") },
+            title = { Text(stringResource(R.string.products_delete_title)) },
+            text = { Text(stringResource(R.string.products_delete_confirm_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -113,12 +119,12 @@ fun ProductDetailScreen(
                         onBack()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.products_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.products_cancel))
                 }
             }
         )
@@ -127,7 +133,7 @@ fun ProductDetailScreen(
     Scaffold(
         topBar = {
             com.core2studio.mymanager.ui.components.MyManagerTopBar(
-                title = if (isEditing) "Edit Product" else "Product Details",
+                title = if (isEditing) stringResource(R.string.products_edit_title) else stringResource(R.string.products_details_title),
                 onBackClick = {
                     if (isEditing) {
                         isEditing = false
@@ -145,14 +151,14 @@ fun ProductDetailScreen(
                         IconButton(onClick = { isEditing = true }) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit",
+                                contentDescription = stringResource(R.string.products_edit),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Filled.Delete,
-                                contentDescription = "Delete",
+                                contentDescription = stringResource(R.string.products_delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -175,7 +181,7 @@ fun ProductDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Add,
-                        contentDescription = "Add images"
+                        contentDescription = stringResource(R.string.products_add_images_desc)
                     )
                 }
             }
@@ -188,7 +194,7 @@ fun ProductDetailScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        if (product == null) {
+        if (product == null && isDetailLoading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -199,11 +205,19 @@ fun ProductDetailScreen(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+        } else if (product == null) {
+            EmptyState(
+                message = stringResource(R.string.products_not_found),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
         } else {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
             ) {
                 // Image carousel
@@ -222,7 +236,7 @@ fun ProductDetailScreen(
                             Box(modifier = Modifier.fillMaxSize()) {
                                 AsyncImage(
                                     model = product.imageUrls[page],
-                                    contentDescription = "Product image ${page + 1}",
+                                    contentDescription = stringResource(R.string.products_image_desc, page + 1),
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
@@ -232,15 +246,15 @@ fun ProductDetailScreen(
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
                                             .padding(8.dp)
-                                            .size(36.dp)
+                                            .size(48.dp)
                                             .clip(CircleShape)
                                             .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.Close,
-                                            contentDescription = "Remove image",
+                                            contentDescription = stringResource(R.string.products_remove_image_desc),
                                             tint = MaterialTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.size(20.dp)
+                                            modifier = Modifier.size(24.dp)
                                         )
                                     }
                                 }
@@ -284,19 +298,19 @@ fun ProductDetailScreen(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(
                                 imageVector = Icons.Filled.Image,
-                                contentDescription = "No images",
+                                contentDescription = stringResource(R.string.products_no_images_desc),
                                 modifier = Modifier.size(80.dp),
                                 tint = MaterialTheme.colorScheme.outlineVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "No images yet",
+                                text = stringResource(R.string.products_no_images_yet),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Tap + to add images",
+                                text = stringResource(R.string.products_tap_to_add_images),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.outlineVariant
                             )
@@ -313,45 +327,30 @@ fun ProductDetailScreen(
                         OutlinedTextField(
                             value = editName,
                             onValueChange = { editName = it },
-                            label = { Text("Product Name") },
+                            label = { Text(stringResource(R.string.products_name_label)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = appTextFieldColors()
                         )
 
                         OutlinedTextField(
                             value = editDescription,
                             onValueChange = { editDescription = it },
-                            label = { Text("Description") },
+                            label = { Text(stringResource(R.string.products_description_label)) },
                             modifier = Modifier.fillMaxWidth(),
                             maxLines = 4,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = appTextFieldColors()
                         )
 
                         OutlinedTextField(
                             value = editPrice,
                             onValueChange = { editPrice = it },
-                            label = { Text("Price (${CurrencyUtils.getCurrencySymbol(CurrencyUtils.loadCurrencyCode(context))})") },
+                            label = { Text(stringResource(R.string.products_price_label, CurrencyUtils.getCurrencySymbol(CurrencyUtils.loadCurrencyCode(context)))) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             prefix = { Text(CurrencyUtils.getCurrencySymbol(CurrencyUtils.loadCurrencyCode(context))) },
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = appTextFieldColors()
                         )
 
                         Button(
@@ -378,7 +377,7 @@ fun ProductDetailScreen(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
-                                text = if (isUploading) "Saving..." else "Save Changes",
+                                text = if (isUploading) stringResource(R.string.products_saving) else stringResource(R.string.products_save_changes),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -409,7 +408,7 @@ fun ProductDetailScreen(
                         // Quantity selector
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Quantity",
+                            text = stringResource(R.string.products_quantity),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -420,13 +419,13 @@ fun ProductDetailScreen(
                             IconButton(
                                 onClick = { if (quantity > 1) quantity-- },
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.surface)
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Remove,
-                                    contentDescription = "Decrease quantity",
+                                    contentDescription = stringResource(R.string.products_decrease_quantity_desc),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -439,13 +438,13 @@ fun ProductDetailScreen(
                             IconButton(
                                 onClick = { quantity++ },
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.surface)
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Add,
-                                    contentDescription = "Increase quantity",
+                                    contentDescription = stringResource(R.string.products_increase_quantity_desc),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -471,7 +470,7 @@ fun ProductDetailScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Add to Cart",
+                                text = stringResource(R.string.products_add_to_cart),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }

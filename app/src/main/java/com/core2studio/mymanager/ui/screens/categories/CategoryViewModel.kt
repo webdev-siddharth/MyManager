@@ -3,6 +3,8 @@ package com.core2studio.mymanager.ui.screens.categories
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.firestore.FirestoreCategoryRepository
 import com.core2studio.mymanager.data.local.entity.Category
@@ -16,6 +18,7 @@ import kotlinx.coroutines.launch
 
 data class CategoryUiState(
     val categories: List<Category> = emptyList(),
+    val isLoading: Boolean = true,
     val productCounts: Map<String, Int> = emptyMap(),
     val showAddDialog: Boolean = false,
     val editingCategory: Category? = null,
@@ -26,7 +29,8 @@ class CategoryViewModel(
     private val categoryRepository: CategoryRepository,
     private val productRepository: ProductRepository,
     private val firestoreCategoryRepository: FirestoreCategoryRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CategoryUiState())
@@ -49,7 +53,8 @@ class CategoryViewModel(
             }.collect { (categories, counts) ->
                 _uiState.value = _uiState.value.copy(
                     categories = categories,
-                    productCounts = counts
+                    productCounts = counts,
+                    isLoading = false
                 )
             }
         }
@@ -75,7 +80,7 @@ class CategoryViewModel(
                 Category(name = name, description = description)
             ).onFailure { e ->
                 Log.e(TAG, "Failed to add category", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to save category: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.category_save_failed, e.message ?: ""))
             }
             dismissDialog()
         }
@@ -86,7 +91,7 @@ class CategoryViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreCategoryRepository.updateCategory(uid, category).onFailure { e ->
                 Log.e(TAG, "Failed to update category", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update category: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.category_update_failed, e.message ?: ""))
             }
             dismissDialog()
         }
@@ -97,7 +102,7 @@ class CategoryViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreCategoryRepository.deleteCategory(uid, category).onFailure { e ->
                 Log.e(TAG, "Failed to delete category", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to delete category: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.category_delete_failed, e.message ?: ""))
             }
         }
     }

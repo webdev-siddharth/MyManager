@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.screens.settings
 
+import com.core2studio.mymanager.ui.components.InfoRow
+
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,7 +46,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,9 +60,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
 
@@ -77,6 +83,8 @@ fun BusinessInfoScreen(
     onClearLogo: () -> Unit = {},
     onViewBusinessCard: () -> Unit = {},
     onGstSettingsClick: () -> Unit = {},
+    message: String? = null,
+    onClearMessage: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     var isEditMode by remember { mutableStateOf(false) }
@@ -126,17 +134,12 @@ fun BusinessInfoScreen(
         localWebsite = website
     }
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = if (isEditMode) "Edit Business Info" else "Business Info",
+                title = if (isEditMode) stringResource(R.string.business_edit_title) else stringResource(R.string.business_info_title),
                 onBackClick = {
                     if (isEditMode) {
                         isEditMode = false
@@ -152,6 +155,12 @@ fun BusinessInfoScreen(
                 }
             )
         },
+        snackbarHost = {
+            com.core2studio.mymanager.ui.components.ErrorSnackbarHost(
+                errorMessage = message,
+                onDismissError = onClearMessage
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
@@ -159,6 +168,7 @@ fun BusinessInfoScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -185,7 +195,7 @@ fun BusinessInfoScreen(
                         if (businessLogoUrl.isNotEmpty()) {
                             AsyncImage(
                                 model = businessLogoUrl,
-                                contentDescription = "Business Logo",
+                                contentDescription = stringResource(R.string.business_logo_desc),
                                 modifier = Modifier
                                     .size(120.dp)
                                     .clip(CircleShape),
@@ -194,7 +204,7 @@ fun BusinessInfoScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Filled.Store,
-                                contentDescription = "Business Logo",
+                                contentDescription = stringResource(R.string.business_logo_desc),
                                 modifier = Modifier.size(48.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -214,15 +224,15 @@ fun BusinessInfoScreen(
                             onClick = { showImageSourceDialog = true },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .size(36.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primary)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = "Change logo",
+                                contentDescription = stringResource(R.string.business_change_logo_desc),
                                 tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }
@@ -242,7 +252,7 @@ fun BusinessInfoScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Edit Details",
+                            text = stringResource(R.string.settings_edit_details),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -251,61 +261,61 @@ fun BusinessInfoScreen(
                     OutlinedTextField(
                         value = localBusinessName,
                         onValueChange = { localBusinessName = it },
-                        label = { Text("Business Name*") },
+                        label = { Text(stringResource(R.string.business_name_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your business name") }
+                        placeholder = { Text(stringResource(R.string.business_name_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = localBusinessEmail,
                         onValueChange = { localBusinessEmail = it },
-                        label = { Text("Business Email*") },
+                        label = { Text(stringResource(R.string.business_email_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your business email") }
+                        placeholder = { Text(stringResource(R.string.business_email_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = localBusinessPhone,
                         onValueChange = { localBusinessPhone = it },
-                        label = { Text("Business Phone*") },
+                        label = { Text(stringResource(R.string.business_phone_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your business phone") }
+                        placeholder = { Text(stringResource(R.string.business_phone_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = localBusinessAddress,
                         onValueChange = { localBusinessAddress = it },
-                        label = { Text("Business Address*") },
+                        label = { Text(stringResource(R.string.business_address_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         maxLines = 3,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your business address") }
+                        placeholder = { Text(stringResource(R.string.business_address_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = localGstin,
                         onValueChange = { localGstin = it },
-                        label = { Text("GSTIN (optional)") },
+                        label = { Text(stringResource(R.string.business_gstin_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter GSTIN") }
+                        placeholder = { Text(stringResource(R.string.business_gstin_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = localWebsite,
                         onValueChange = { localWebsite = it },
-                        label = { Text("Website (optional)") },
+                        label = { Text(stringResource(R.string.business_website_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your website URL") }
+                        placeholder = { Text(stringResource(R.string.business_website_placeholder)) }
                     )
                 }
 
@@ -329,7 +339,7 @@ fun BusinessInfoScreen(
                     elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Save Business Info")
+                    Text(stringResource(R.string.business_save_info))
                 }
             } else {
                 // VIEW MODE
@@ -344,7 +354,7 @@ fun BusinessInfoScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Business Details",
+                            text = stringResource(R.string.business_details_header),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -352,34 +362,34 @@ fun BusinessInfoScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     if (businessName.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.Store, label = "Name", value = businessName)
+                        InfoRow(icon = Icons.Filled.Store, label = stringResource(R.string.business_info_label_name), value = businessName)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     if (businessEmail.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.Email, label = "Email", value = businessEmail)
+                        InfoRow(icon = Icons.Filled.Email, label = stringResource(R.string.business_info_label_email), value = businessEmail)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     if (businessPhone.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.Phone, label = "Phone", value = businessPhone)
+                        InfoRow(icon = Icons.Filled.Phone, label = stringResource(R.string.business_info_label_phone), value = businessPhone)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     if (businessAddress.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.LocationOn, label = "Address", value = businessAddress)
+                        InfoRow(icon = Icons.Filled.LocationOn, label = stringResource(R.string.business_info_label_address), value = businessAddress)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     if (gstin.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.CreditCard, label = "GSTIN", value = gstin)
+                        InfoRow(icon = Icons.Filled.CreditCard, label = stringResource(R.string.business_info_label_gstin), value = gstin)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     if (website.isNotEmpty()) {
-                        InfoRow(icon = Icons.Filled.Store, label = "Website", value = website)
+                        InfoRow(icon = Icons.Filled.Store, label = stringResource(R.string.business_info_label_website), value = website)
                     }
 
                     if (businessName.isEmpty() && businessEmail.isEmpty() &&
                         businessPhone.isEmpty() && businessAddress.isEmpty() && gstin.isEmpty() && website.isEmpty()
                     ) {
                         Text(
-                            text = "No business info added yet. Tap Edit to add your details.",
+                            text = stringResource(R.string.business_empty_info),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -401,7 +411,7 @@ fun BusinessInfoScreen(
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("View Business Card")
+                    Text(stringResource(R.string.business_view_card))
                 }
 
                 OutlinedButton(
@@ -415,7 +425,7 @@ fun BusinessInfoScreen(
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edit Business Info")
+                    Text(stringResource(R.string.business_edit_title))
                 }
 
                 if (gstin.isNotBlank()) {
@@ -432,7 +442,7 @@ fun BusinessInfoScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("GST Settings", color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.gst_settings_title), color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -445,8 +455,8 @@ fun BusinessInfoScreen(
     if (showImageSourceDialog) {
         AlertDialog(
             onDismissRequest = { showImageSourceDialog = false },
-            title = { Text("Change Logo") },
-            text = { Text("Select how you want to update your business logo") },
+            title = { Text(stringResource(R.string.business_change_logo_title)) },
+            text = { Text(stringResource(R.string.business_change_logo_message)) },
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = {
@@ -457,20 +467,20 @@ fun BusinessInfoScreen(
                             )
                         )
                     }) {
-                        Text("Gallery", color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.business_gallery), color = MaterialTheme.colorScheme.primary)
                     }
                     TextButton(onClick = {
                         showImageSourceDialog = false
                         cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
                     }) {
-                        Text("Camera", color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.business_camera), color = MaterialTheme.colorScheme.primary)
                     }
                     if (businessLogoUrl.isNotEmpty()) {
                         TextButton(onClick = {
                             showImageSourceDialog = false
                             showDeleteLogoDialog = true
                         }) {
-                            Text("Remove", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.business_remove), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -483,8 +493,8 @@ fun BusinessInfoScreen(
     if (showDeleteLogoDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteLogoDialog = false },
-            title = { Text("Remove Logo") },
-            text = { Text("Are you sure you want to remove your business logo?") },
+            title = { Text(stringResource(R.string.business_remove_logo_title)) },
+            text = { Text(stringResource(R.string.business_remove_logo_message)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -493,46 +503,15 @@ fun BusinessInfoScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.onPrimary)
+                    Text(stringResource(R.string.business_remove), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { showDeleteLogoDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.settings_cancel))
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun InfoRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    value: String
-) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
     }
 }
 

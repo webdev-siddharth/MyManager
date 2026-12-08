@@ -2,6 +2,8 @@ package com.core2studio.mymanager.ui.screens.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.auth.UserProfileRepository
 import com.core2studio.mymanager.data.firestore.SyncManager
@@ -38,7 +40,8 @@ data class AuthUiState(
 class AuthViewModel(
     private val authRepository: AuthRepository,
     private val userProfileRepository: UserProfileRepository,
-    private val syncManager: SyncManager
+    private val syncManager: SyncManager,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(com.core2studio.mymanager.ui.screens.auth.AuthUiState())
@@ -112,23 +115,23 @@ class AuthViewModel(
     fun signUp() {
         val state = _uiState.value
         if (state.displayName.isBlank()) {
-            _uiState.value = state.copy(error = "Name is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_name_required))
             return
         }
         if (state.email.isBlank()) {
-            _uiState.value = state.copy(error = "Email is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_email_required))
             return
         }
         if (state.password.isBlank()) {
-            _uiState.value = state.copy(error = "Password is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_password_required))
             return
         }
         if (state.password.length < 6) {
-            _uiState.value = state.copy(error = "Password must be at least 6 characters")
+            _uiState.value = state.copy(error = context.getString(R.string.account_error_password_length))
             return
         }
         if (state.password != state.confirmPassword) {
-            _uiState.value = state.copy(error = "Passwords do not match")
+            _uiState.value = state.copy(error = context.getString(R.string.account_error_password_mismatch))
             return
         }
         viewModelScope.launch {
@@ -157,7 +160,7 @@ class AuthViewModel(
                     )
                 }
             }.onFailure { e ->
-                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message ?: "Sign up failed")
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message ?: context.getString(R.string.auth_sign_up_failed))
             }
         }
     }
@@ -165,11 +168,11 @@ class AuthViewModel(
     fun signIn() {
         val state = _uiState.value
         if (state.email.isBlank()) {
-            _uiState.value = state.copy(error = "Email is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_email_required))
             return
         }
         if (state.password.isBlank()) {
-            _uiState.value = state.copy(error = "Password is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_password_required))
             return
         }
         viewModelScope.launch {
@@ -198,7 +201,7 @@ class AuthViewModel(
                     }
                 }
             }.onFailure { e ->
-                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message ?: "Sign in failed")
+                _uiState.value = _uiState.value.copy(isLoading = false, error = e.message ?: context.getString(R.string.auth_sign_in_failed))
             }
         }
     }
@@ -259,15 +262,15 @@ class AuthViewModel(
             }.onFailure { e ->
                 val message = when {
                     e.message?.contains("network", ignoreCase = true) == true ->
-                        "Network error. Please check your connection and try again."
+                        context.getString(R.string.account_google_signin_network_error)
                     e.message?.contains("canceled", ignoreCase = true) == true ->
-                        "Google sign-in was cancelled. Please try again."
+                        context.getString(R.string.account_google_signin_cancelled)
                     e.message?.contains("email-already-in-use", ignoreCase = true) == true ->
-                        "An account with this email already exists. Please try signing in instead."
+                        context.getString(R.string.auth_email_exists)
                     e.message?.contains("account-exists-with-different-credential", ignoreCase = true) == true ->
-                        "An account already exists with this email using a different sign-in method."
+                        context.getString(R.string.auth_account_exists_other_method)
                     else ->
-                        e.message ?: "Google sign-in failed. Please try again."
+                        e.message ?: context.getString(R.string.account_google_signin_failed)
                 }
                 _uiState.value = _uiState.value.copy(isLoading = false, error = message)
             }
@@ -314,9 +317,9 @@ class AuthViewModel(
         viewModelScope.launch {
             val result = authRepository.sendEmailVerification()
             result.onSuccess {
-                _uiState.value = _uiState.value.copy(verificationMessage = "Verification email sent!")
+                _uiState.value = _uiState.value.copy(verificationMessage = context.getString(R.string.auth_verification_sent))
             }.onFailure {
-                _uiState.value = _uiState.value.copy(verificationMessage = "Failed to send email. Please try again.")
+                _uiState.value = _uiState.value.copy(verificationMessage = context.getString(R.string.auth_verification_send_failed))
             }
         }
     }
@@ -336,7 +339,7 @@ class AuthViewModel(
             } else {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    verificationMessage = "Email not yet verified. Please check your inbox."
+                    verificationMessage = context.getString(R.string.auth_verification_pending)
                 )
             }
         }
@@ -348,7 +351,7 @@ class AuthViewModel(
 
     fun forgotPassword(email: String) {
         if (email.isBlank()) {
-            _uiState.value = _uiState.value.copy(error = "Email is required")
+            _uiState.value = _uiState.value.copy(error = context.getString(R.string.auth_email_required))
             return
         }
         viewModelScope.launch {
@@ -357,12 +360,12 @@ class AuthViewModel(
             result.onSuccess {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    passwordResetMessage = "If an account exists with this email, a reset link has been sent."
+                    passwordResetMessage = context.getString(R.string.auth_reset_sent)
                 )
             }.onFailure {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    passwordResetMessage = "If an account exists with this email, a reset link has been sent."
+                    passwordResetMessage = context.getString(R.string.auth_reset_sent)
                 )
             }
         }
@@ -375,26 +378,26 @@ class AuthViewModel(
     fun saveBusinessInfoAndContinue() {
         val state = _uiState.value
         if (state.pendingBusinessName.isBlank()) {
-            _uiState.value = state.copy(error = "Business name is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_business_name_required))
             return
         }
         if (state.pendingBusinessEmail.isBlank()) {
-            _uiState.value = state.copy(error = "Business email is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_business_email_required))
             return
         }
         if (state.pendingBusinessPhone.isBlank()) {
-            _uiState.value = state.copy(error = "Business phone is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_business_phone_required))
             return
         }
         if (state.pendingBusinessAddress.isBlank()) {
-            _uiState.value = state.copy(error = "Business address is required")
+            _uiState.value = state.copy(error = context.getString(R.string.auth_business_address_required))
             return
         }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             val uid = authRepository.userId
             if (uid == null) {
-                _uiState.value = _uiState.value.copy(isLoading = false, error = "User not found")
+                _uiState.value = _uiState.value.copy(isLoading = false, error = context.getString(R.string.auth_user_not_found))
                 return@launch
             }
             val result = userProfileRepository.saveBusinessInfo(
@@ -429,9 +432,27 @@ class AuthViewModel(
             }.onFailure { e ->
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Failed to save business info"
+                    error = e.message ?: context.getString(R.string.auth_save_business_info_failed)
                 )
             }
+        }
+    }
+
+    fun skipBusinessInfoSetup() {
+        val state = _uiState.value
+        if (!state.showBusinessInfoSetup) return
+        if (state.isEmailSignupPending) {
+            _uiState.value = state.copy(
+                showBusinessInfoSetup = false,
+                showVerificationScreen = true,
+                email = authRepository.userEmail ?: state.email
+            )
+        } else {
+            syncDataFromFirestore()
+            _uiState.value = state.copy(
+                showBusinessInfoSetup = false,
+                isSignedIn = true
+            )
         }
     }
 
@@ -464,7 +485,7 @@ class AuthViewModel(
             }.onFailure { e ->
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Failed to update name"
+                    error = e.message ?: context.getString(R.string.auth_update_name_failed)
                 )
             }
         }
@@ -484,13 +505,13 @@ class AuthViewModel(
                 }.onFailure { e ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        error = e.message ?: "Failed to update password"
+                        error = e.message ?: context.getString(R.string.auth_update_password_failed)
                     )
                 }
             }.onFailure {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = "Current password is incorrect"
+                    error = context.getString(R.string.auth_current_password_incorrect)
                 )
             }
         }

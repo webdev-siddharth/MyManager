@@ -43,12 +43,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Product
 import com.core2studio.mymanager.ui.components.EmptyState
+import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
 import com.core2studio.mymanager.ui.components.StatsCard
@@ -69,6 +73,7 @@ fun DashboardScreen(
     totalProductCount: Int = 0,
     isRefreshing: Boolean = false,
     onRefresh: () -> Unit = {},
+    isLoading: Boolean = false,
     errorMessage: String? = null,
     onDismissError: () -> Unit = {}
 ) {
@@ -76,13 +81,14 @@ fun DashboardScreen(
     val currencyCode = remember(context) { CurrencyUtils.loadCurrencyCode(context) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val retryLabel = stringResource(R.string.dashboard_retry)
 
     LaunchedEffect(errorMessage) {
         errorMessage?.let { msg ->
             scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = msg,
-                    actionLabel = "Retry",
+                    actionLabel = retryLabel,
                     duration = SnackbarDuration.Short
                 )
                 if (result == SnackbarResult.ActionPerformed) {
@@ -95,7 +101,7 @@ fun DashboardScreen(
 
     Scaffold(
         topBar = {
-            MyManagerTopBar(title = "MyManager")
+            MyManagerTopBar(title = stringResource(R.string.dashboard_title))
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
@@ -118,43 +124,51 @@ fun DashboardScreen(
                 }
 
                 // Stats Grid - 2x2
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StatsCard(
-                            label = "Total Revenue",
-                            value = CurrencyUtils.formatCurrency(totalRevenue, currencyCode),
-                            icon = Icons.Filled.AttachMoney,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatsCard(
-                            label = "Pending Balance",
-                            value = CurrencyUtils.formatCurrency(pendingBalance, currencyCode),
-                            icon = Icons.Filled.Pending,
-                            modifier = Modifier.weight(1f)
+                if (isLoading) {
+                    item {
+                        LoadingIndicator(
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
-                }
+                } else {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            StatsCard(
+                                label = stringResource(R.string.dashboard_total_revenue),
+                                value = CurrencyUtils.formatCurrency(totalRevenue, currencyCode),
+                                icon = Icons.Filled.AttachMoney,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatsCard(
+                                label = stringResource(R.string.dashboard_pending_balance),
+                                value = CurrencyUtils.formatCurrency(pendingBalance, currencyCode),
+                                icon = Icons.Filled.Pending,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
 
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StatsCard(
-                            label = "Total Orders",
-                            value = orderCount.toString(),
-                            icon = Icons.Filled.Receipt,
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatsCard(
-                            label = "Completed",
-                            value = completedCount.toString(),
-                            icon = Icons.Filled.CheckCircle,
-                            modifier = Modifier.weight(1f)
-                        )
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            StatsCard(
+                                label = stringResource(R.string.dashboard_total_orders),
+                                value = orderCount.toString(),
+                                icon = Icons.Filled.Receipt,
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatsCard(
+                                label = stringResource(R.string.dashboard_completed),
+                                value = completedCount.toString(),
+                                icon = Icons.Filled.CheckCircle,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
 
@@ -162,7 +176,7 @@ fun DashboardScreen(
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Quick Actions",
+                        text = stringResource(R.string.dashboard_quick_actions),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -192,10 +206,10 @@ fun DashboardScreen(
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = "New Order", maxLines = 1)
+                            Text(text = stringResource(R.string.dashboard_new_order), maxLines = 1)
                         }
                         Button(
-                            onClick = onNavigateToCategories,
+                            onClick = onNavigateToCatalog,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),
@@ -213,7 +227,7 @@ fun DashboardScreen(
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(text = "Add Product", maxLines = 1)
+                            Text(text = stringResource(R.string.products_add), maxLines = 1)
                         }
                     }
                 }
@@ -227,12 +241,12 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Catalog",
+                            text = stringResource(R.string.dashboard_catalog),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${totalProductCount} items",
+                            text = pluralStringResource(R.plurals.dashboard_items_count, totalProductCount, totalProductCount),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -242,7 +256,7 @@ fun DashboardScreen(
                 if (products.isEmpty()) {
                     item {
                         EmptyState(
-                            message = "No products yet"
+                            message = stringResource(R.string.dashboard_empty_products)
                         )
                     }
                 } else {
@@ -331,7 +345,7 @@ fun DashboardScreen(
                                 pressedElevation = 0.dp
                             )
                         ) {
-                            Text(text = "See More")
+                            Text(text = stringResource(R.string.dashboard_see_more))
                         }
                     }
                 }

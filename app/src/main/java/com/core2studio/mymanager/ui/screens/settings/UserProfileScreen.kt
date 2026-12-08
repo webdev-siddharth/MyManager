@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.screens.settings
 
+import com.core2studio.mymanager.ui.components.InfoRow
+
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
+import androidx.compose.ui.res.stringResource
+import com.core2studio.mymanager.R
 
 @Composable
 fun UserProfileScreen(
@@ -69,19 +76,14 @@ fun UserProfileScreen(
         localDisplayName = displayName
     }
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
-    val userInitial = displayName.firstOrNull()?.uppercase() ?: "U"
+    val userInitial = displayName.firstOrNull()?.uppercase() ?: stringResource(R.string.account_avatar_fallback)
 
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = if (isEditMode) "Edit Profile" else "Profile",
+                title = if (isEditMode) stringResource(R.string.account_edit_profile_title) else stringResource(R.string.account_profile_title),
                 onBackClick = {
                     if (isEditMode) {
                         isEditMode = false
@@ -99,6 +101,7 @@ fun UserProfileScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -139,7 +142,7 @@ fun UserProfileScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Edit Details",
+                            text = stringResource(R.string.account_edit_details),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -148,17 +151,17 @@ fun UserProfileScreen(
                     OutlinedTextField(
                         value = localDisplayName,
                         onValueChange = { localDisplayName = it },
-                        label = { Text("Display Name*") },
+                        label = { Text(stringResource(R.string.account_display_name_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = textFieldColors,
-                        placeholder = { Text("Enter your name") }
+                        placeholder = { Text(stringResource(R.string.account_display_name_placeholder)) }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = email,
                         onValueChange = {},
-                        label = { Text("Email") },
+                        label = { Text(stringResource(R.string.account_email_label)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -184,7 +187,7 @@ fun UserProfileScreen(
                     elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Save Changes")
+                    Text(stringResource(R.string.account_save_changes))
                 }
             } else {
                 // VIEW MODE
@@ -199,16 +202,16 @@ fun UserProfileScreen(
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Account Details",
+                            text = stringResource(R.string.account_details_header),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    InfoRow(icon = Icons.Filled.Person, label = "Name", value = displayName.ifEmpty { "Not set" })
+                    InfoRow(icon = Icons.Filled.Person, label = stringResource(R.string.account_name_label), value = displayName.ifEmpty { stringResource(R.string.account_not_set) })
                     Spacer(modifier = Modifier.height(8.dp))
-                    InfoRow(icon = Icons.Filled.Email, label = "Email", value = email.ifEmpty { "Not set" })
+                    InfoRow(icon = Icons.Filled.Email, label = stringResource(R.string.account_email_label), value = email.ifEmpty { stringResource(R.string.account_not_set) })
                 }
 
                 // Message display
@@ -236,7 +239,7 @@ fun UserProfileScreen(
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edit Profile")
+                    Text(stringResource(R.string.account_edit_profile_title))
                 }
 
                 // Change Password Button
@@ -251,7 +254,7 @@ fun UserProfileScreen(
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Change Password")
+                    Text(stringResource(R.string.account_change_password))
                 }
             }
 
@@ -290,22 +293,21 @@ private fun ChangePasswordDialog(
     // Show server error inside the dialog
     val displayError = error ?: serverError
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
+    val errCurrentRequired = stringResource(R.string.account_error_current_required)
+    val errNewRequired = stringResource(R.string.account_error_new_required)
+    val errPasswordLength = stringResource(R.string.account_error_password_length)
+    val errPasswordMismatch = stringResource(R.string.account_error_password_mismatch)
     AlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
-        title = { Text("Change Password") },
+        title = { Text(stringResource(R.string.account_change_password)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = currentPassword,
                     onValueChange = { currentPassword = it; error = null },
-                    label = { Text("Current Password*") },
+                    label = { Text(stringResource(R.string.account_current_password_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = textFieldColors,
@@ -315,7 +317,7 @@ private fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = newPassword,
                     onValueChange = { newPassword = it; error = null },
-                    label = { Text("New Password*") },
+                    label = { Text(stringResource(R.string.account_new_password_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = textFieldColors,
@@ -325,7 +327,7 @@ private fun ChangePasswordDialog(
                 OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { confirmPassword = it; error = null },
-                    label = { Text("Confirm New Password*") },
+                    label = { Text(stringResource(R.string.account_confirm_password_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     colors = textFieldColors,
@@ -349,53 +351,23 @@ private fun ChangePasswordDialog(
                 onClick = {
                     error = null
                     when {
-                        currentPassword.isBlank() -> error = "Current password is required"
-                        newPassword.isBlank() -> error = "New password is required"
-                        newPassword.length < 6 -> error = "Password must be at least 6 characters"
-                        newPassword != confirmPassword -> error = "Passwords do not match"
+                        currentPassword.isBlank() -> error = errCurrentRequired
+                        newPassword.isBlank() -> error = errNewRequired
+                        newPassword.length < 6 -> error = errPasswordLength
+                        newPassword != confirmPassword -> error = errPasswordMismatch
                         else -> onConfirm(currentPassword, newPassword)
                     }
                 },
                 enabled = !isLoading
             ) {
-                Text("Update", color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.account_update), color = MaterialTheme.colorScheme.primary)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text(stringResource(R.string.settings_cancel))
             }
         }
     )
 }
 
-@Composable
-private fun InfoRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    value: String
-) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}

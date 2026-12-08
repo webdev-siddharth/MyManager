@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.components
 
+import android.content.res.Configuration
+import com.core2studio.mymanager.theme.HeartwoodAlpha
+import com.core2studio.mymanager.theme.MyManagerTheme
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,11 +12,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,7 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
 
 enum class AccountMenuItemVariant {
     Default,
@@ -50,7 +61,7 @@ fun AccountMenuItemCard(
         AccountMenuItemVariant.Default -> MaterialTheme.colorScheme.outline
     }
     val containerColor = when (variant) {
-        AccountMenuItemVariant.Danger -> MaterialTheme.colorScheme.error.copy(alpha = 0.08f)
+        AccountMenuItemVariant.Danger -> MaterialTheme.colorScheme.error.copy(alpha = HeartwoodAlpha.DangerContainer)
         else -> MaterialTheme.colorScheme.surface
     }
     val circleSize = if (compact) 36.dp else 48.dp
@@ -73,7 +84,7 @@ fun AccountMenuItemCard(
             Box(
                 modifier = Modifier
                     .size(circleSize)
-                    .background(color = accent.copy(alpha = 0.15f), shape = CircleShape),
+                    .background(color = accent.copy(alpha = HeartwoodAlpha.IconChip), shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -118,7 +129,7 @@ private fun VerifiedBadge(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+        color = MaterialTheme.colorScheme.primary.copy(alpha = HeartwoodAlpha.IconChip)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -132,10 +143,55 @@ private fun VerifiedBadge(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(12.dp)
             )
             Text(
-                text = "Verified",
+                text = stringResource(R.string.account_verified),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
         }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AccountMenuItemCardDefaultPreview() {
+    MyManagerTheme {
+        AccountMenuItemCard(
+            icon = Icons.Filled.Person,
+            title = "Edit Profile",
+            subtitle = "Name, phone, and email",
+            modifier = Modifier.width(320.dp),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AccountMenuItemCardHighlightedPreview() {
+    MyManagerTheme {
+        AccountMenuItemCard(
+            icon = Icons.Filled.Star,
+            title = "Verified Business",
+            modifier = Modifier.width(320.dp),
+            variant = AccountMenuItemVariant.Highlighted,
+            onClick = {}
+        )
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AccountMenuItemCardDangerPreview() {
+    MyManagerTheme {
+        AccountMenuItemCard(
+            icon = Icons.Filled.Delete,
+            title = "Sign Out",
+            modifier = Modifier.width(320.dp),
+            variant = AccountMenuItemVariant.Danger,
+            onClick = {}
+        )
     }
 }

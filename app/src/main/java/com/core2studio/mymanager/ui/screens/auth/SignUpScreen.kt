@@ -1,6 +1,12 @@
 package com.core2studio.mymanager.ui.screens.auth
 
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.AppPrimaryButton
+import com.core2studio.mymanager.ui.components.AppSecondaryButton
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -18,14 +23,10 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,12 +36,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.core2studio.mymanager.ui.components.ButtonLoadingIndicator
 
 @Composable
 fun SignUpScreen(
@@ -51,16 +52,12 @@ fun SignUpScreen(
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -69,14 +66,14 @@ fun SignUpScreen(
         Spacer(modifier = Modifier.height(48.dp))
 
         Text(
-            text = "Create Account",
+            text = stringResource(R.string.signup_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            text = "Sign up to get started",
+            text = stringResource(R.string.signup_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
@@ -86,7 +83,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = state.displayName,
             onValueChange = { viewModel.setDisplayName(it) },
-            label = { Text("Full Name") },
+            label = { Text(stringResource(R.string.signup_full_name_label)) },
             leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -99,7 +96,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = state.email,
             onValueChange = { viewModel.updateEmail(it) },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.auth_email_label)) },
             leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -112,13 +109,13 @@ fun SignUpScreen(
         OutlinedTextField(
             value = state.password,
             onValueChange = { viewModel.updatePassword(it) },
-            label = { Text("Password") },
+            label = { Text(stringResource(R.string.auth_password_label)) },
             leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                        contentDescription = if (passwordVisible) stringResource(R.string.auth_hide_password_desc) else stringResource(R.string.auth_show_password_desc),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -135,13 +132,13 @@ fun SignUpScreen(
         OutlinedTextField(
             value = state.confirmPassword,
             onValueChange = { viewModel.updateConfirmPassword(it) },
-            label = { Text("Confirm Password") },
+            label = { Text(stringResource(R.string.signup_confirm_password_label)) },
             leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = {
                 IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                     Icon(
                         imageVector = if (confirmPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (confirmPasswordVisible) "Hide password" else "Show password",
+                        contentDescription = if (confirmPasswordVisible) stringResource(R.string.auth_hide_password_desc) else stringResource(R.string.auth_show_password_desc),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -166,53 +163,43 @@ fun SignUpScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.signup_button_sign_up),
             onClick = { viewModel.signUp() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
+            modifier = Modifier.fillMaxWidth(),
             enabled = !state.isLoading,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            if (state.isLoading) {
-                ButtonLoadingIndicator(modifier = Modifier.size(24.dp))
-            } else {
-                Text("Sign Up", fontWeight = FontWeight.SemiBold)
-            }
-        }
+            isLoading = state.isLoading
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "or",
+            text = stringResource(R.string.auth_or),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedButton(
+        AppSecondaryButton(
+            text = stringResource(R.string.signup_google_button),
             onClick = { viewModel.triggerGoogleSignIn(fromSignup = true) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !state.isLoading,
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Sign up with Google", fontWeight = FontWeight.SemiBold)
-        }
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isLoading
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "Already have an account? Sign In",
+            text = stringResource(R.string.signup_login_prompt),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clickable(enabled = !state.isLoading) { onNavigateToLogin() }
+            modifier = Modifier
+                .padding(vertical = 14.dp)
+                .clickable(enabled = !state.isLoading) { onNavigateToLogin() }
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(34.dp))
     }
 }

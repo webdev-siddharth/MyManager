@@ -1,6 +1,12 @@
 package com.core2studio.mymanager.ui.screens.auth
 
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.AppPrimaryButton
+import com.core2studio.mymanager.ui.components.AppSecondaryButton
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -8,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -17,14 +22,10 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -34,12 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.core2studio.mymanager.ui.components.ButtonLoadingIndicator
 
 @Composable
 fun LoginScreen(
@@ -50,16 +51,12 @@ fun LoginScreen(
     val state by viewModel.uiState.collectAsState()
     var passwordVisible by remember { mutableStateOf(false) }
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -68,14 +65,14 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(48.dp))
 
         Text(
-            text = "MyManager",
+            text = stringResource(R.string.auth_brand_name),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            text = "Sign in to your account",
+            text = stringResource(R.string.login_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
@@ -85,7 +82,7 @@ fun LoginScreen(
         OutlinedTextField(
             value = state.email,
             onValueChange = { viewModel.updateEmail(it) },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.auth_email_label)) },
             leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -98,13 +95,13 @@ fun LoginScreen(
         OutlinedTextField(
             value = state.password,
             onValueChange = { viewModel.updatePassword(it) },
-            label = { Text("Password") },
+            label = { Text(stringResource(R.string.auth_password_label)) },
             leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                        contentDescription = if (passwordVisible) stringResource(R.string.auth_hide_password_desc) else stringResource(R.string.auth_show_password_desc),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -119,12 +116,13 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Forgot Password?",
+            text = stringResource(R.string.login_forgot_password_link),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
                 .align(Alignment.End)
+                .padding(vertical = 14.dp)
                 .clickable(enabled = !state.isLoading) { onNavigateToForgotPassword() }
         )
 
@@ -139,55 +137,45 @@ fun LoginScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.login_button_sign_in),
             onClick = { viewModel.signIn() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
+            modifier = Modifier.fillMaxWidth(),
             enabled = !state.isLoading,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            if (state.isLoading) {
-                ButtonLoadingIndicator(modifier = Modifier.size(24.dp))
-            } else {
-                Text("Sign In", fontWeight = FontWeight.SemiBold)
-            }
-        }
+            isLoading = state.isLoading
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "or",
+            text = stringResource(R.string.auth_or),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedButton(
+        AppSecondaryButton(
+            text = stringResource(R.string.login_google_button),
             onClick = { viewModel.triggerGoogleSignIn(fromSignup = false) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !state.isLoading,
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Sign in with Google", fontWeight = FontWeight.SemiBold)
-        }
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isLoading
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "Don't have an account? Sign Up",
+            text = stringResource(R.string.login_sign_up_prompt),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clickable(enabled = !state.isLoading) { onNavigateToSignUp() }
+            modifier = Modifier
+                .padding(vertical = 14.dp)
+                .clickable(enabled = !state.isLoading) { onNavigateToSignUp() }
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(34.dp))
     }
 }

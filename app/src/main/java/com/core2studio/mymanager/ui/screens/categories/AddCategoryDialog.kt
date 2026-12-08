@@ -1,5 +1,8 @@
 package com.core2studio.mymanager.ui.screens.categories
 
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +13,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.core2studio.mymanager.data.local.entity.Category
 
@@ -37,7 +40,7 @@ fun AddCategoryDialog(
         tonalElevation = 0.dp,
         title = {
             Text(
-                text = if (editCategory != null) "Edit Category" else "Add Category",
+                text = if (editCategory != null) stringResource(R.string.categories_edit_title) else stringResource(R.string.categories_add),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -50,33 +53,23 @@ fun AddCategoryDialog(
                         name = it
                         nameError = false
                     },
-                    label = { Text("Category Name") },
+                    label = { Text(stringResource(R.string.categories_name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) {
-                        { Text("Name is required") }
+                        { Text(stringResource(R.string.categories_name_required)) }
                     } else null,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        cursorColor = MaterialTheme.colorScheme.primary,
-                        focusedLabelColor = MaterialTheme.colorScheme.primary
-                    )
+                    colors = appTextFieldColors()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description") },
+                    label = { Text(stringResource(R.string.categories_description_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 3,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        cursorColor = MaterialTheme.colorScheme.primary,
-                        focusedLabelColor = MaterialTheme.colorScheme.primary
-                    )
+                    colors = appTextFieldColors()
                 )
             }
         },
@@ -98,7 +91,7 @@ fun AddCategoryDialog(
                     pressedElevation = 0.dp
                 )
             ) {
-                Text(text = if (editCategory != null) "Update" else "Add")
+                Text(text = if (editCategory != null) stringResource(R.string.categories_update) else stringResource(R.string.categories_add_button))
             }
         },
         dismissButton = {
@@ -108,7 +101,7 @@ fun AddCategoryDialog(
                     contentColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.categories_cancel))
             }
         }
     )

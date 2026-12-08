@@ -1,5 +1,6 @@
 package com.core2studio.mymanager.ui.screens.clients
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,12 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 
-enum class ClientArrangeOption(val label: String) {
-    RECENT("Recently Added"),
-    A_Z("A to Z"),
-    Z_A("Z to A")
+enum class ClientArrangeOption(@StringRes val labelRes: Int) {
+    RECENT(R.string.clients_arrange_recent),
+    A_Z(R.string.clients_arrange_az),
+    Z_A(R.string.clients_arrange_za)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +53,7 @@ fun ClientArrangeBottomSheet(
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
             Text(
-                text = "Arrange Clients",
+                text = stringResource(R.string.clients_arrange_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -73,7 +76,7 @@ fun ClientArrangeBottomSheet(
                         )
                     )
                     Text(
-                        text = option.label,
+                        text = stringResource(option.labelRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 4.dp)
@@ -97,7 +100,7 @@ fun ClientArrangeBottomSheet(
                         contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Text(text = "Reset")
+                    Text(text = stringResource(R.string.clients_reset))
                 }
                 Button(
                     onClick = {
@@ -110,7 +113,7 @@ fun ClientArrangeBottomSheet(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text(text = "Apply")
+                    Text(text = stringResource(R.string.clients_apply))
                 }
             }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.ui.components.AccountMenuItemCard
 import com.core2studio.mymanager.ui.components.AccountMenuItemVariant
 import com.core2studio.mymanager.ui.components.MyManagerCard
@@ -50,6 +53,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -58,12 +62,12 @@ fun SettingsScreen(
             // Large header
             Column {
                 Text(
-                    text = "Account",
+                    text = stringResource(R.string.settings_account_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Manage your account and business settings",
+                    text = stringResource(R.string.settings_account_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -72,8 +76,8 @@ fun SettingsScreen(
             // Google Account (highlighted)
             AccountMenuItemCard(
                 icon = Icons.Filled.Person,
-                title = "Account",
-                subtitle = accountEmail ?: "Not signed in",
+                title = stringResource(R.string.settings_account_title),
+                subtitle = accountEmail ?: stringResource(R.string.settings_not_signed_in),
                 showVerifiedBadge = accountEmail != null,
                 variant = AccountMenuItemVariant.Highlighted,
                 onClick = null
@@ -82,8 +86,8 @@ fun SettingsScreen(
             // Profile
             AccountMenuItemCard(
                 icon = Icons.Filled.Person,
-                title = "Profile",
-                subtitle = "Manage your personal information",
+                title = stringResource(R.string.settings_profile_title),
+                subtitle = stringResource(R.string.settings_profile_subtitle),
                 variant = AccountMenuItemVariant.Default,
                 onClick = onProfileClick
             )
@@ -91,8 +95,8 @@ fun SettingsScreen(
             // Business Info
             AccountMenuItemCard(
                 icon = Icons.Filled.Store,
-                title = "Business Info",
-                subtitle = "Manage your business details",
+                title = stringResource(R.string.settings_business_info_title),
+                subtitle = stringResource(R.string.settings_business_info_subtitle),
                 variant = AccountMenuItemVariant.Default,
                 onClick = onBusinessInfoClick
             )
@@ -100,8 +104,8 @@ fun SettingsScreen(
             // Settings
             AccountMenuItemCard(
                 icon = Icons.Filled.Settings,
-                title = "Settings",
-                subtitle = "App preferences and configurations",
+                title = stringResource(R.string.settings_title),
+                subtitle = stringResource(R.string.settings_app_settings_subtitle),
                 variant = AccountMenuItemVariant.Default,
                 onClick = onSettingsClick
             )
@@ -126,8 +130,8 @@ fun SettingsScreen(
             // Sign Out (danger)
             AccountMenuItemCard(
                 icon = Icons.AutoMirrored.Filled.Logout,
-                title = "Sign Out",
-                subtitle = "Log out from your account",
+                title = stringResource(R.string.settings_sign_out_title),
+                subtitle = stringResource(R.string.settings_sign_out_subtitle),
                 variant = AccountMenuItemVariant.Danger,
                 compact = true,
                 onClick = { showSignOutDialog = true }
@@ -140,8 +144,8 @@ fun SettingsScreen(
     if (showSignOutDialog) {
         AlertDialog(
             onDismissRequest = { showSignOutDialog = false },
-            title = { Text("Sign Out") },
-            text = { Text("Are you sure you want to sign out?") },
+            title = { Text(stringResource(R.string.settings_sign_out_title)) },
+            text = { Text(stringResource(R.string.settings_sign_out_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -149,12 +153,12 @@ fun SettingsScreen(
                         onSignOutApp()
                     }
                 ) {
-                    Text("Sign Out", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.settings_sign_out_title), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSignOutDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.settings_cancel))
                 }
             }
         )

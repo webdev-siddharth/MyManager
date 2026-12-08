@@ -41,7 +41,7 @@ An all-in-one Android business management app for small business owners and free
 
 ## Cloud Functions
 
-The `functions/` directory contains Firebase Cloud Functions for Cloudinary image cleanup on product deletion.
+The `functions/` directory contains Firebase Cloud Functions for Cloudinary image cleanup on product and account deletion.
 
 ```bash
 cd functions

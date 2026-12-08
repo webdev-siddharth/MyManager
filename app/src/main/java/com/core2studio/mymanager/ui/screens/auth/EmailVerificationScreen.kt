@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,8 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -26,10 +25,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.core2studio.mymanager.ui.components.ButtonLoadingIndicator
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.AppPrimaryButton
 
 @Composable
 fun EmailVerificationScreen(
@@ -40,6 +41,7 @@ fun EmailVerificationScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -57,7 +59,7 @@ fun EmailVerificationScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Verify your email",
+            text = stringResource(R.string.email_verification_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
@@ -66,7 +68,7 @@ fun EmailVerificationScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "We sent a verification link to",
+            text = stringResource(R.string.email_verification_sent_prefix),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
@@ -81,7 +83,7 @@ fun EmailVerificationScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Check your inbox and click the link to verify your account.",
+            text = stringResource(R.string.email_verification_instructions),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             textAlign = TextAlign.Center,
@@ -101,21 +103,13 @@ fun EmailVerificationScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.email_verification_continue_button),
             onClick = { viewModel.checkEmailVerified() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
+            modifier = Modifier.fillMaxWidth(),
             enabled = !state.isLoading,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            if (state.isLoading) {
-                ButtonLoadingIndicator(modifier = Modifier.size(24.dp))
-            } else {
-                Text("I've verified — Continue", fontWeight = FontWeight.SemiBold)
-            }
-        }
+            isLoading = state.isLoading
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -133,7 +127,7 @@ fun EmailVerificationScreen(
                 tint = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.size(8.dp))
-            Text("Resend Email", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.email_verification_resend_button), fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -143,7 +137,7 @@ fun EmailVerificationScreen(
             enabled = !state.isLoading
         ) {
             Text(
-                text = "Sign out",
+                text = stringResource(R.string.email_verification_sign_out),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 style = MaterialTheme.typography.bodyMedium
             )

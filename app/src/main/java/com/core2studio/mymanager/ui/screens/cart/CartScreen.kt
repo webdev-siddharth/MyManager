@@ -24,7 +24,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -42,13 +41,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.CartItem
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 
 import com.core2studio.mymanager.ui.components.EmptyState
+import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
 import java.util.Locale
 
@@ -62,12 +64,13 @@ fun CartScreen(
     val context = LocalContext.current
     val currencyCode = CurrencyUtils.loadCurrencyCode(context)
     val snackbarHostState = remember { SnackbarHostState() }
+    val dismissLabel = stringResource(R.string.cart_dismiss)
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { msg ->
             val result = snackbarHostState.showSnackbar(
                 message = msg,
-                actionLabel = "Dismiss",
+                actionLabel = dismissLabel,
                 duration = SnackbarDuration.Short
             )
             if (result == SnackbarResult.ActionPerformed) {
@@ -80,14 +83,14 @@ fun CartScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "Cart (${uiState.cartCount})",
+                title = stringResource(R.string.cart_title_count, uiState.cartCount),
                 onBackClick = onBack,
                 actions = {
                     if (uiState.cartItems.isNotEmpty()) {
                         IconButton(onClick = { cartViewModel.shareCart(context) }) {
                             Icon(
                                 imageVector = Icons.Filled.Share,
-                                contentDescription = "Share cart",
+                                contentDescription = stringResource(R.string.cart_share_desc),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -98,9 +101,15 @@ fun CartScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        if (uiState.cartItems.isEmpty()) {
+        if (uiState.isLoading && uiState.cartItems.isEmpty()) {
+            LoadingIndicator(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        } else if (uiState.cartItems.isEmpty()) {
             EmptyState(
-                message = "Your cart is empty",
+                message = stringResource(R.string.cart_empty),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -145,7 +154,7 @@ fun CartScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Total",
+                            text = stringResource(R.string.cart_total),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -172,7 +181,7 @@ fun CartScreen(
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            text = "Proceed to Checkout",
+                            text = stringResource(R.string.cart_proceed_to_checkout),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
@@ -224,7 +233,7 @@ private fun CartItemCard(
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "${CurrencyUtils.formatCurrency(cartItem.price, currencyCode)} each",
+                    text = stringResource(R.string.cart_price_each, CurrencyUtils.formatCurrency(cartItem.price, currencyCode)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -233,12 +242,11 @@ private fun CartItemCard(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
-                        onClick = onDecrement,
-                        modifier = Modifier.size(32.dp)
+                        onClick = onDecrement
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Remove,
-                            contentDescription = "Decrease quantity",
+                            contentDescription = stringResource(R.string.cart_decrease_quantity_desc),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -250,12 +258,11 @@ private fun CartItemCard(
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                     IconButton(
-                        onClick = onIncrement,
-                        modifier = Modifier.size(32.dp)
+                        onClick = onIncrement
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
-                            contentDescription = "Increase quantity",
+                            contentDescription = stringResource(R.string.cart_increase_quantity_desc),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -270,12 +277,11 @@ private fun CartItemCard(
             }
 
             IconButton(
-                onClick = onRemove,
-                modifier = Modifier.size(32.dp)
+                onClick = onRemove
             ) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
-                    contentDescription = "Remove item",
+                    contentDescription = stringResource(R.string.cart_remove_item_desc),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(18.dp)
                 )

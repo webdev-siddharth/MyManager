@@ -25,7 +25,8 @@ class MyManagerViewModelFactory(
                 com.core2studio.mymanager.ui.screens.auth.AuthViewModel(
                     authRepository = app.authRepository,
                     userProfileRepository = app.userProfileRepository,
-                    syncManager = app.syncManager
+                    syncManager = app.syncManager,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.dashboard.DashboardViewModel::class.java) -> {
@@ -34,7 +35,8 @@ class MyManagerViewModelFactory(
                     clientRepository = app.clientRepository,
                     productRepository = app.productRepository,
                     syncManager = app.syncManager,
-                    authRepository = app.authRepository
+                    authRepository = app.authRepository,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.categories.CategoryViewModel::class.java) -> {
@@ -42,7 +44,8 @@ class MyManagerViewModelFactory(
                     categoryRepository = app.categoryRepository,
                     productRepository = app.productRepository,
                     firestoreCategoryRepository = app.firestoreCategoryRepository,
-                    authRepository = app.authRepository
+                    authRepository = app.authRepository,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.products.ProductViewModel::class.java) -> {
@@ -53,7 +56,8 @@ class MyManagerViewModelFactory(
                     authRepository = app.authRepository,
                     cloudinaryStorage = app.cloudinaryStorage,
                     shareGenerator = app.productShareGenerator,
-                    userProfileRepository = app.userProfileRepository
+                    userProfileRepository = app.userProfileRepository,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.orders.OrderViewModel::class.java) -> {
@@ -64,7 +68,8 @@ class MyManagerViewModelFactory(
                     firestoreOrderRepository = app.firestoreOrderRepository,
                     firestoreClientRepository = app.firestoreClientRepository,
                     authRepository = app.authRepository,
-                    invoiceGenerator = app.invoiceGenerator
+                    invoiceGenerator = app.invoiceGenerator,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.orders.CreateOrderViewModel::class.java) -> {
@@ -77,7 +82,8 @@ class MyManagerViewModelFactory(
                     draftOrderDao = app.database.draftOrderDao(),
                     authRepository = app.authRepository,
                     settingsRepository = app.settingsRepository,
-                    applicationScope = app.applicationScope
+                    applicationScope = app.applicationScope,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.clients.ClientViewModel::class.java) -> {
@@ -87,7 +93,8 @@ class MyManagerViewModelFactory(
                     productRepository = app.productRepository,
                     invoiceGenerator = app.invoiceGenerator,
                     firestoreClientRepository = app.firestoreClientRepository,
-                    authRepository = app.authRepository
+                    authRepository = app.authRepository,
+                    context = app
                 ) as T
             }
             modelClass.isAssignableFrom(com.core2studio.mymanager.ui.screens.settings.SettingsViewModel::class.java) -> {
@@ -109,7 +116,8 @@ class MyManagerViewModelFactory(
                     clientRepository = app.clientRepository,
                     authRepository = app.authRepository,
                     shareGenerator = app.productShareGenerator,
-                    userProfileRepository = app.userProfileRepository
+                    userProfileRepository = app.userProfileRepository,
+                    context = app
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

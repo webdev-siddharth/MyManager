@@ -34,10 +34,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Category
 import com.core2studio.mymanager.ui.components.EmptyState
+import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerFAB
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
@@ -52,6 +56,7 @@ fun CategoriesScreen(
     onAddCategory: (name: String, description: String) -> Unit = { _, _ -> },
     onUpdateCategory: (Category) -> Unit = {},
     onDeleteCategory: (Category) -> Unit = {},
+    isLoading: Boolean = false,
     errorMessage: String? = null,
     onDismissError: () -> Unit = {}
 ) {
@@ -63,7 +68,7 @@ fun CategoriesScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "Catalog",
+                title = stringResource(R.string.categories_title),
                 actions = {
                     IconButton(onClick = onCartClick) {
                         BadgedBox(
@@ -77,7 +82,7 @@ fun CategoriesScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.ShoppingCart,
-                                contentDescription = "Cart",
+                                contentDescription = stringResource(R.string.categories_cart_desc),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -89,7 +94,7 @@ fun CategoriesScreen(
             com.core2studio.mymanager.ui.components.MyManagerFAB(
                 onClick = { showAddDialog = true },
                 icon = Icons.Filled.Add,
-                text = "Add Category"
+                text = stringResource(R.string.categories_add)
             )
         },
         snackbarHost = {
@@ -100,9 +105,15 @@ fun CategoriesScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        if (categories.isEmpty()) {
+        if (isLoading && categories.isEmpty()) {
+            LoadingIndicator(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        } else if (categories.isEmpty()) {
             com.core2studio.mymanager.ui.components.EmptyState(
-                message = "No categories yet. Add your first category!",
+                message = stringResource(R.string.categories_empty),
 
                 modifier = Modifier
                     .fillMaxSize()
@@ -143,7 +154,7 @@ fun CategoriesScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "${productCountResolver(category.id)} products",
+                                text = pluralStringResource(R.plurals.categories_product_count, productCountResolver(category.id), productCountResolver(category.id)),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -155,7 +166,7 @@ fun CategoriesScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.MoreVert,
-                                contentDescription = "More options",
+                                contentDescription = stringResource(R.string.categories_more_options_desc),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -165,7 +176,7 @@ fun CategoriesScreen(
                             onDismissRequest = { expandedCategoryId = null }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Edit") },
+                                text = { Text(stringResource(R.string.categories_edit)) },
                                 onClick = {
                                     expandedCategoryId = null
                                     editingCategory = category
@@ -179,7 +190,7 @@ fun CategoriesScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                text = { Text(stringResource(R.string.categories_delete), color = MaterialTheme.colorScheme.error) },
                                 onClick = {
                                     expandedCategoryId = null
                                     showDeleteDialog = category
@@ -222,19 +233,19 @@ fun CategoriesScreen(
         showDeleteDialog?.let { category ->
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = null },
-                title = { Text("Delete Category") },
-                text = { Text("Are you sure you want to delete \"${category.name}\"? This action cannot be undone.") },
+                title = { Text(stringResource(R.string.categories_delete_title)) },
+                text = { Text(stringResource(R.string.categories_delete_message, category.name)) },
                 confirmButton = {
                     TextButton(onClick = {
                         onDeleteCategory(category)
                         showDeleteDialog = null
                     }) {
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.categories_delete), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDeleteDialog = null }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.categories_cancel))
                     }
                 }
             )

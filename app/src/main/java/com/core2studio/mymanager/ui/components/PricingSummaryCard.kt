@@ -1,4 +1,9 @@
 package com.core2studio.mymanager.ui.components
+import android.content.res.Configuration
+import com.core2studio.mymanager.theme.AppTextStyles
+import com.core2studio.mymanager.theme.HeartwoodAlpha
+import com.core2studio.mymanager.theme.MyManagerTheme
+
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -11,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -31,7 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
+import java.util.Locale
 
 @Composable
 fun PricingSummaryCard(
@@ -59,9 +69,9 @@ fun PricingSummaryCard(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Subtotal
         PricingDetailRow(
-            label = "Subtotal",
-            subtitle = "Total amount before discount",
-            value = "$currencySymbol${String.format("%.2f", subtotal)}"
+            label = stringResource(R.string.pricing_subtotal_label),
+            subtitle = stringResource(R.string.pricing_subtotal_subtitle),
+            value = "$currencySymbol${String.format(Locale.getDefault(), "%.2f", subtotal)}"
         )
 
         // Discount
@@ -75,9 +85,9 @@ fun PricingSummaryCard(
         // Taxable Amount (GST only)
         if (hasGstin) {
             PricingDetailRow(
-                label = "Taxable Amount",
-                subtitle = if (totalTax > 0) "Before tax, after discount" else "After discount",
-                value = "$currencySymbol${String.format("%.2f", taxableAmount)}"
+                label = stringResource(R.string.pricing_taxable_label),
+                subtitle = if (totalTax > 0) stringResource(R.string.pricing_taxable_before_tax) else stringResource(R.string.pricing_taxable_after_discount),
+                value = "$currencySymbol${String.format(Locale.getDefault(), "%.2f", taxableAmount)}"
             )
         }
 
@@ -98,9 +108,9 @@ fun PricingSummaryCard(
 
         // Grand Total
         HighlightCard(
-            label = "Grand Total",
+            label = stringResource(R.string.pricing_grand_total_label),
             subtitle = "",
-            value = "$currencySymbol${String.format("%.2f", grandTotal)}"
+            value = "$currencySymbol${String.format(Locale.getDefault(), "%.2f", grandTotal)}"
         )
 
         // Round Off
@@ -113,8 +123,8 @@ fun PricingSummaryCard(
 
         // Payable Amount
         HighlightCard(
-            label = "Payable Amount",
-            subtitle = "Amount to be paid by client",
+            label = stringResource(R.string.pricing_payable_label),
+            subtitle = stringResource(R.string.pricing_payable_subtitle),
             value = "$currencySymbol$roundedGrandTotal"
         )
     }
@@ -137,10 +147,10 @@ private fun PricingDetailRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                Text(label, style = MaterialTheme.typography.titleSmall)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+            Text(value, style = AppTextStyles.amountEmphasis)
         }
     }
 }
@@ -164,8 +174,8 @@ private fun DiscountRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Discount", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-                    Text("Apply discount to this order", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.pricing_discount_title), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.pricing_discount_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // Stepper pill
                 Row(
@@ -177,28 +187,26 @@ private fun DiscountRow(
                     IconButton(
                         onClick = { onDiscountChange("PERCENT", (discountValue - 1.0).coerceAtLeast(0.0)) },
                         enabled = discountValue > 0,
-                        modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Filled.Remove, contentDescription = "Decrease", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.pricing_decrease_desc), modifier = Modifier.size(16.dp))
                     }
                     Text(
                         "${discountValue.toInt()}%",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                        style = AppTextStyles.valueEmphasis,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                     IconButton(
                         onClick = { onDiscountChange("PERCENT", (discountValue + 1.0).coerceAtMost(100.0)) },
                         enabled = discountValue < 100,
-                        modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Increase", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.pricing_increase_desc), modifier = Modifier.size(16.dp))
                     }
                 }
             }
             if (discountAmount > 0) {
                 Text(
-                    "- $currencySymbol${String.format("%.2f", discountAmount)}",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                    "- $currencySymbol${String.format(Locale.getDefault(), "%.2f", discountAmount)}",
+                    style = AppTextStyles.valueEmphasis,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.End
@@ -224,7 +232,7 @@ private fun TaxBreakdownCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = HeartwoodAlpha.SubtleBorder))
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             // Header
@@ -239,13 +247,13 @@ private fun TaxBreakdownCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Column {
-                        Text("Tax (${gstRate}%)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = MaterialTheme.colorScheme.primary)
-                        Text("Taxes calculated on taxable amount", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.pricing_tax_title, gstRate), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.pricing_tax_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Icon(
                     imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (isExpanded) "Collapse" else "Expand",
+                    contentDescription = if (isExpanded) stringResource(R.string.pricing_collapse_desc) else stringResource(R.string.pricing_expand_desc),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp).padding(4.dp)
                 )
@@ -256,14 +264,14 @@ private fun TaxBreakdownCard(
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     HorizontalDivider()
                     if (gstType == "CGST_SGST") {
-                        val halfRate = String.format("%.1f", gstRate / 2.0).removeSuffix(".0")
-                        TaxRow("CGST ($halfRate%)", "$currencySymbol${String.format("%.2f", totalCgst)}")
-                        TaxRow("SGST ($halfRate%)", "$currencySymbol${String.format("%.2f", totalSgst)}")
+                        val halfRate = String.format(Locale.getDefault(), "%.1f", gstRate / 2.0).removeSuffix(".0")
+                        TaxRow(stringResource(R.string.pricing_cgst_label, halfRate), "$currencySymbol${String.format(Locale.getDefault(), "%.2f", totalCgst)}")
+                        TaxRow(stringResource(R.string.pricing_sgst_label, halfRate), "$currencySymbol${String.format(Locale.getDefault(), "%.2f", totalSgst)}")
                     } else {
-                        TaxRow("IGST ($gstRate%)", "$currencySymbol${String.format("%.2f", totalIgst)}")
+                        TaxRow(stringResource(R.string.pricing_igst_label, gstRate), "$currencySymbol${String.format(Locale.getDefault(), "%.2f", totalIgst)}")
                     }
                     HorizontalDivider()
-                    TaxRow("Total Tax", "$currencySymbol${String.format("%.2f", totalTax)}", isBold = true)
+                    TaxRow(stringResource(R.string.pricing_total_tax_label), "$currencySymbol${String.format(Locale.getDefault(), "%.2f", totalTax)}", isBold = true)
                 }
             }
         }
@@ -307,14 +315,14 @@ private fun HighlightCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                Text(label, style = MaterialTheme.typography.titleSmall)
                 if (subtitle.isNotBlank()) {
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Text(
                 value,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                style = AppTextStyles.amountLarge,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -332,12 +340,40 @@ private fun RoundOffRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
-            Text("Round Off", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-            Text("Adjustment for nearest rupee", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.pricing_round_off_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.pricing_round_off_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            "${if (roundOffAmount > 0) "+" else ""}$currencySymbol${String.format("%.2f", roundOffAmount)}",
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            "${if (roundOffAmount > 0) "+" else ""}$currencySymbol${String.format(Locale.getDefault(), "%.2f", roundOffAmount)}",
+            style = AppTextStyles.valueEmphasis
+        )
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PricingSummaryCardPreview() {
+    MyManagerTheme {
+        PricingSummaryCard(
+            subtotal = 10000.0,
+            discountAmount = 500.0,
+            taxableAmount = 9500.0,
+            totalCgst = 855.0,
+            totalSgst = 855.0,
+            totalIgst = 0.0,
+            totalTax = 1710.0,
+            grandTotal = 11210.0,
+            roundedGrandTotal = 11210L,
+            roundOffAmount = 0.0,
+            hasGstin = true,
+            gstType = "CGST_SGST",
+            gstRate = 18,
+            currencySymbol = "₹",
+            discountType = "PERCENT",
+            discountValue = 5.0,
+            onDiscountChange = { _, _ -> },
+            modifier = Modifier.width(360.dp)
         )
     }
 }

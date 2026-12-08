@@ -4,6 +4,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.firestore.FirestoreClientRepository
 import com.core2studio.mymanager.data.local.entity.Client
@@ -27,12 +29,14 @@ import kotlinx.coroutines.withContext
 
 data class ClientUiState(
     val clients: List<Client> = emptyList(),
+    val isLoading: Boolean = true,
     val searchQuery: String = "",
     val filteredClients: List<Client> = emptyList(),
     val showAddDialog: Boolean = false,
     val showEditDialog: Boolean = false,
     val showEditDialogClient: Client? = null,
     val selectedClient: Client? = null,
+    val isDetailLoading: Boolean = false,
     val clientTransactions: List<Order> = emptyList(),
     val products: Map<String, Product> = emptyMap(),
     val invoiceMessage: String? = null,
@@ -47,7 +51,8 @@ class ClientViewModel(
     private val productRepository: ProductRepository,
     private val invoiceGenerator: InvoiceGenerator,
     private val firestoreClientRepository: FirestoreClientRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ClientUiState())
@@ -89,7 +94,8 @@ class ClientViewModel(
             clientRepository.getAllClients().collect { clients ->
                 _uiState.value = _uiState.value.copy(
                     clients = clients,
-                    filteredClients = if (_uiState.value.searchQuery.isBlank()) clients else _uiState.value.filteredClients
+                    filteredClients = if (_uiState.value.searchQuery.isBlank()) clients else _uiState.value.filteredClients,
+                    isLoading = false
                 )
             }
         }
@@ -108,13 +114,19 @@ class ClientViewModel(
     fun loadClientDetail(clientId: String) {
         loadDetailJob?.cancel()
         loadDetailJob = viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isDetailLoading = true)
             val client = clientRepository.getClientById(clientId)
             _uiState.value = _uiState.value.copy(selectedClient = client)
 
             if (client != null) {
                 orderRepository.getOrdersByClient(clientId).collect { orders ->
-                    _uiState.value = _uiState.value.copy(clientTransactions = orders)
+                    _uiState.value = _uiState.value.copy(
+                        clientTransactions = orders,
+                        isDetailLoading = false
+                    )
                 }
+            } else {
+                _uiState.value = _uiState.value.copy(isDetailLoading = false)
             }
         }
     }
@@ -135,7 +147,7 @@ class ClientViewModel(
                 Client(name = name, phone = phone, email = email, address = address)
             ).onFailure { e ->
                 Log.e(TAG, "Failed to add client", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to save client: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.client_save_failed, e.message ?: ""))
             }
             dismissDialog()
         }
@@ -146,7 +158,7 @@ class ClientViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreClientRepository.deleteClient(uid, client).onFailure { e ->
                 Log.e(TAG, "Failed to delete client", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to delete client: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.client_delete_failed, e.message ?: ""))
             }
         }
     }
@@ -166,7 +178,7 @@ class ClientViewModel(
             val updated = current.copy(name = name, phone = phone, email = email, address = address)
             firestoreClientRepository.updateClient(uid, updated).onFailure { e ->
                 Log.e(TAG, "Failed to update client", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update client: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.client_update_failed, e.message ?: ""))
             }
             dismissEditDialog()
             loadClientDetail(clientId)
@@ -215,9 +227,9 @@ class ClientViewModel(
 
             _uiState.value = _uiState.value.copy(
                 invoiceMessage = if (result != null) {
-                    "Invoice saved to Downloads: ${result.fileName}"
+                    context.getString(R.string.invoice_saved_to_downloads, result.fileName)
                 } else {
-                    "Failed to generate invoice"
+                    context.getString(R.string.invoice_generate_failed)
                 },
                 invoiceUri = result?.uri
             )

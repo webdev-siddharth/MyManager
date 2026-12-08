@@ -6,6 +6,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.auth.UserProfileRepository
 import com.core2studio.mymanager.data.firestore.FirestoreCartRepository
@@ -26,6 +28,7 @@ import kotlinx.serialization.json.Json
 
 data class CartUiState(
     val cartItems: List<CartItem> = emptyList(),
+    val isLoading: Boolean = true,
     val cartCount: Int = 0,
     val cartTotal: Double = 0.0,
     val isCheckingOut: Boolean = false,
@@ -46,7 +49,8 @@ class CartViewModel(
     private val clientRepository: ClientRepository,
     private val authRepository: AuthRepository,
     private val shareGenerator: ProductShareGenerator,
-    private val userProfileRepository: UserProfileRepository
+    private val userProfileRepository: UserProfileRepository,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CartUiState())
@@ -63,7 +67,7 @@ class CartViewModel(
         viewModelScope.launch {
             launch {
                 cartRepository.getAllCartItems().collect { items ->
-                    _uiState.value = _uiState.value.copy(cartItems = items)
+                    _uiState.value = _uiState.value.copy(cartItems = items, isLoading = false)
                 }
             }
             launch {
@@ -87,7 +91,7 @@ class CartViewModel(
                 val updatedItem = existingItem.copy(quantity = existingItem.quantity + quantity)
                 firestoreCartRepository.updateCartItem(uid, updatedItem).onFailure { e ->
                     Log.e(TAG, "Failed to update cart item", e)
-                    _uiState.value = _uiState.value.copy(errorMessage = "Failed to update cart: ${e.message}")
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.cart_update_failed, e.message ?: ""))
                 }
             } else {
                 val cartItem = CartItem(
@@ -99,7 +103,7 @@ class CartViewModel(
                 )
                 firestoreCartRepository.insertCartItem(uid, cartItem).onFailure { e ->
                     Log.e(TAG, "Failed to add to cart", e)
-                    _uiState.value = _uiState.value.copy(errorMessage = "Failed to add to cart: ${e.message}")
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.cart_add_failed, e.message ?: ""))
                 }
             }
         }
@@ -115,7 +119,7 @@ class CartViewModel(
             val updatedItem = cartItem.copy(quantity = newQuantity)
             firestoreCartRepository.updateCartItem(uid, updatedItem).onFailure { e ->
                 Log.e(TAG, "Failed to update quantity", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update quantity: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.cart_quantity_update_failed, e.message ?: ""))
             }
         }
     }
@@ -125,7 +129,7 @@ class CartViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreCartRepository.deleteCartItem(uid, cartItem).onFailure { e ->
                 Log.e(TAG, "Failed to remove from cart", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to remove item: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.cart_remove_item_failed, e.message ?: ""))
             }
         }
     }
@@ -135,7 +139,7 @@ class CartViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreCartRepository.clearCart(uid).onFailure { e ->
                 Log.e(TAG, "Failed to clear cart", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to clear cart: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.cart_clear_failed, e.message ?: ""))
             }
         }
     }
@@ -163,12 +167,12 @@ class CartViewModel(
         viewModelScope.launch {
             val uid = authRepository.userId
             if (uid == null) {
-                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = "You must be signed in to place an order")
+                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = context.getString(R.string.checkout_sign_in_required))
                 return@launch
             }
             val cartItems = _uiState.value.cartItems
             if (cartItems.isEmpty()) {
-                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = "Your cart is empty")
+                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = context.getString(R.string.cart_empty))
                 return@launch
             }
 
@@ -216,7 +220,7 @@ class CartViewModel(
                 var clearCartError: String? = null
                 firestoreCartRepository.clearCart(uid).onFailure { e ->
                     Log.e(TAG, "Failed to clear cart after checkout", e)
-                    clearCartError = "Order saved, but the cart could not be cleared: ${e.message}"
+                    clearCartError = context.getString(R.string.checkout_cart_clear_warning, e.message ?: "")
                 }
                 _uiState.value = _uiState.value.copy(
                     isCheckingOut = false,
@@ -225,7 +229,7 @@ class CartViewModel(
                 )
             }.onFailure { e ->
                 Log.e(TAG, "Failed to create order from cart", e)
-                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = "Failed to place order: ${e.message}")
+                _uiState.value = _uiState.value.copy(isCheckingOut = false, errorMessage = context.getString(R.string.checkout_place_order_failed, e.message ?: ""))
             }
         }
     }

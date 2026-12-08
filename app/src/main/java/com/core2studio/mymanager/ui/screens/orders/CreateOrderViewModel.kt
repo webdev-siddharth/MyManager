@@ -3,6 +3,8 @@ package com.core2studio.mymanager.ui.screens.orders
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.firestore.FirestoreClientRepository
 import com.core2studio.mymanager.data.firestore.FirestoreOrderRepository
@@ -130,7 +132,8 @@ class CreateOrderViewModel(
     private val draftOrderDao: DraftOrderDao,
     private val authRepository: AuthRepository,
     private val settingsRepository: SettingsRepository,
-    private val applicationScope: kotlinx.coroutines.CoroutineScope
+    private val applicationScope: kotlinx.coroutines.CoroutineScope,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateOrderUiState())
@@ -345,13 +348,13 @@ class CreateOrderViewModel(
     fun saveDraft() {
         val state = _uiState.value
         if (state.clientId.isBlank() && state.items.isEmpty()) {
-            _uiState.value = state.copy(errorMessage = "Add client or items before saving draft")
+            _uiState.value = state.copy(errorMessage = context.getString(R.string.create_order_draft_validation))
             return
         }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             saveDraftInternal(state)
-            _uiState.value = _uiState.value.copy(isLoading = false, successMessage = "Draft saved successfully")
+            _uiState.value = _uiState.value.copy(isLoading = false, successMessage = context.getString(R.string.create_order_draft_saved))
         }
     }
 
@@ -448,7 +451,7 @@ class CreateOrderViewModel(
             if (uid == null) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "Your session has expired. Please sign in again."
+                    errorMessage = context.getString(R.string.create_order_session_expired)
                 )
                 return@launch
             }
@@ -499,11 +502,11 @@ class CreateOrderViewModel(
                 draftAutoSave.clearPending()
                 state.draftId?.let { draftOrderDao.deleteDraft(it) }
                 _uiState.value = CreateOrderUiState(
-                    successMessage = "Order saved successfully"
+                    successMessage = context.getString(R.string.create_order_saved)
                 )
             }.onFailure { e ->
                 Log.e(TAG, "Failed to create order", e)
-                _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = "Failed to save order: ${e.message}")
+                _uiState.value = _uiState.value.copy(isLoading = false, errorMessage = context.getString(R.string.create_order_save_failed, e.message ?: ""))
             }
         }
     }
@@ -524,7 +527,7 @@ class CreateOrderViewModel(
         viewModelScope.launch {
             val uid = authRepository.userId
             if (uid == null) {
-                _uiState.value = _uiState.value.copy(errorMessage = "You must be signed in to add a client")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.create_order_sign_in_required))
                 return@launch
             }
             val client = Client(
@@ -544,7 +547,7 @@ class CreateOrderViewModel(
                 }
                 .onFailure { e ->
                     Log.e(TAG, "Failed to add client from create-order screen", e)
-                    _uiState.value = _uiState.value.copy(errorMessage = "Failed to save client: ${e.message}")
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.client_save_failed, e.message ?: ""))
                 }
         }
     }

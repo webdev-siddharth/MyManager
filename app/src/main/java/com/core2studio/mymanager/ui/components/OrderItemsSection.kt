@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.core2studio.mymanager.data.local.entity.Product
-import com.core2studio.mymanager.ui.screens.orders.dashedBorder
+import com.core2studio.mymanager.ui.components.dashedBorder
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun OrderItemsSection(
@@ -40,6 +41,9 @@ fun OrderItemsSection(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items.forEachIndexed { index, item ->
+            if (index > 0) {
+                DottedDivider()
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -68,7 +72,7 @@ fun OrderItemsSection(
             }
         }
 
-        HorizontalDivider()
+        DottedDivider()
 
         // Add Item Button - green dashed
         OutlinedButton(
@@ -82,7 +86,7 @@ fun OrderItemsSection(
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(8.dp))
-            Text("Add Item", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.order_item_add), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

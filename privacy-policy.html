@@ -17,6 +17,7 @@
         ul { margin: 1rem 0 1rem 1.5rem; }
         li { margin-bottom: 0.5rem; }
         .highlight-box { background: #E8F5E9; border-left: 4px solid #2D6A4F; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 0 8px 8px 0; }
+        .warning-box { background: #FFF4E5; border-left: 4px solid #E67E22; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 0 8px 8px 0; }
         .data-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
         .data-table th, .data-table td { padding: 0.75rem 1rem; text-align: left; border: 1px solid #E8F5E9; }
         .data-table th { background: #E8F5E9; color: #2D6A4F; font-weight: 600; }
@@ -31,10 +32,11 @@
     <div class="container">
         <h1>Privacy Policy</h1>
         <p class="subtitle">MyManager — Business Management App</p>
-        <p class="last-updated">Last Updated: September 2026</p>
+        <p class="last-updated">Last Updated: December 2026</p>
 
         <h2>1. Overview</h2>
         <p>MyManager ("we", "our", "the app") is a business management application for small businesses and freelancers. This Privacy Policy explains what data we collect, how we use it, and your rights regarding your information.</p>
+        <p>This policy applies to the MyManager Android app and this page. It does not apply to third-party apps or services you choose to share data with (for example, when you share a PDF through email or WhatsApp).</p>
         <p>By using MyManager, you agree to the collection and use of information in accordance with this policy.</p>
 
         <h2>2. Information We Collect</h2>
@@ -45,92 +47,193 @@
                 <tr><th>Data Category</th><th>Examples</th><th>Source</th><th>Purpose</th></tr>
             </thead>
             <tbody>
-                <tr><td>Account Information</td><td>Email address, display name</td><td>Firebase Authentication (sign-up/sign-in)</td><td>Create and secure your account, enable login</td></tr>
-                <tr><td>Business Profile</td><td>Business name, email, phone, address, GSTIN, website, logo</td><td>User input (Business Setup, Settings)</td><td>Generate invoices, business cards, PDFs; identify your business</td></tr>
-                <tr><td>Client Data</td><td>Client name, phone, email, address</td><td>User input</td><td>Client management, order history, invoice generation</td></tr>
-                <tr><td>Product Catalog</td><td>Product names, descriptions, prices, images</td><td>User input</td><td>Product management, catalog sharing, order creation</td></tr>
-                <tr><td>Orders & Transactions</td><td>Order details, amounts, payments, status, notes, custom fields</td><td>User input</td><td>Order tracking, revenue analytics, invoice generation</td></tr>
-                <tr><td>Shopping Cart</td><td>Cart items, quantities, prices</td><td>User actions</td><td>Checkout flow, quotation PDFs</td></tr>
-                <tr><td>Images</td><td>Product photos, business logo</td><td>User upload (gallery/camera)</td><td>Visual product catalog, branded documents</td></tr>
+                <tr>
+                    <td>Account Information</td>
+                    <td>Email address, display name, and Firebase user ID. For Google Sign-In, your Google account name and email.</td>
+                    <td>Firebase Authentication (sign-up/sign-in) and Google Sign-In</td>
+                    <td>Create and secure your account, enable login, verify email, and reset passwords.</td>
+                </tr>
+                <tr>
+                    <td>Authentication Data</td>
+                    <td>Password (for email/password accounts) and sign-in metadata. Passwords are handled by Firebase Authentication and are never stored by the app.</td>
+                    <td>Firebase Authentication</td>
+                    <td>Secure authentication and account recovery.</td>
+                </tr>
+                <tr>
+                    <td>Business Profile</td>
+                    <td>Business name, email, phone, address, GSTIN, website, logo URL, and GST settings (enabled, pricing mode, rate, and type).</td>
+                    <td>User input (Business Setup, Settings)</td>
+                    <td>Generate invoices, business cards, PDFs; calculate GST; identify your business.</td>
+                </tr>
+                <tr>
+                    <td>Client Data</td>
+                    <td>Client name, phone, email, address, and their order history.</td>
+                    <td>User input</td>
+                    <td>Client management, order history, invoice generation.</td>
+                </tr>
+                <tr>
+                    <td>Product Catalog</td>
+                    <td>Categories, product names, descriptions, prices, images, and HSN/SAC codes.</td>
+                    <td>User input</td>
+                    <td>Product management, catalog sharing, order creation.</td>
+                </tr>
+                <tr>
+                    <td>Orders &amp; Transactions</td>
+                    <td>Line items, quantities, prices, discounts, GST, totals, paid amount, status, payment method, reference number, notes, custom fields, and dates.</td>
+                    <td>User input</td>
+                    <td>Order tracking, revenue analytics, invoice generation.</td>
+                </tr>
+                <tr>
+                    <td>Shopping Cart</td>
+                    <td>Cart items, quantities, prices, and product images.</td>
+                    <td>User actions</td>
+                    <td>Checkout flow and cart summary PDFs.</td>
+                </tr>
+                <tr>
+                    <td>Images</td>
+                    <td>Product photos (chosen from your device's photo library) and your business logo (photo library or camera).</td>
+                    <td>User upload</td>
+                    <td>Visual product catalog, branded documents, and invoice header.</td>
+                </tr>
+                <tr>
+                    <td>Drafts (device only)</td>
+                    <td>In-progress orders, client selection, and line items saved automatically while you work.</td>
+                    <td>User actions</td>
+                    <td>Save and resume unfinished orders. Drafts are stored only on your device and are not synced to the cloud.</td>
+                </tr>
+                <tr>
+                    <td>App Preferences</td>
+                    <td>Theme, currency, and a local cache of your business profile.</td>
+                    <td>User settings</td>
+                    <td>Consistent app experience and offline access.</td>
+                </tr>
+                <tr>
+                    <td>Support Communications</td>
+                    <td>Your email address and the contents of messages you send to support or through "Report a problem".</td>
+                    <td>You</td>
+                    <td>Respond to questions, investigate bugs, and process privacy requests.</td>
+                </tr>
+                <tr>
+                    <td>Technical Log Data</td>
+                    <td>IP address, device and app version, timestamps, and request metadata processed by Firebase and Cloudinary when the app communicates with them.</td>
+                    <td>Automatic (network requests)</td>
+                    <td>Security, abuse prevention, and service diagnostics. We do not use this data for advertising or analytics.</td>
+                </tr>
             </tbody>
         </table>
 
         <h2>3. How We Use Your Data</h2>
         <ul>
-            <li><strong>Core Functionality:</strong> Provide product catalog, client management, order tracking, invoicing, and analytics</li>
-            <li><strong>Document Generation:</strong> Create professional PDF invoices, product catalogs, quotations, and business cards</li>
-            <li><strong>Cloud Sync:</strong> Backup and synchronize your data across devices via Firebase Firestore</li>
-            <li><strong>Image Storage:</strong> Host product images and logos via Cloudinary for fast delivery</li>
-            <li><strong>Account Security:</strong> Authenticate users, verify email addresses, enable password reset</li>
-            <li><strong>Offline Access:</strong> Local Room database enables full offline functionality</li>
+            <li><strong>Core Functionality:</strong> Provide product catalog, client management, order tracking, invoicing, and analytics.</li>
+            <li><strong>Document Generation:</strong> Create PDF invoices, product catalog PDFs, cart summary PDFs, and business card images.</li>
+            <li><strong>Cloud Sync:</strong> Back up and synchronize your data across devices via Firebase Firestore.</li>
+            <li><strong>Image Storage:</strong> Host product images and logos via Cloudinary for fast delivery.</li>
+            <li><strong>Account Security:</strong> Authenticate users, verify email addresses, enable password reset, and re-authenticate before sensitive actions such as account deletion.</li>
+            <li><strong>Offline Access:</strong> Use a local Room database so the app keeps working without a connection.</li>
+            <li><strong>Support:</strong> Respond to your questions, bug reports, and privacy requests.</li>
         </ul>
+        <p>We do not use your data for advertising, profiling, or marketing communications.</p>
 
-        <h2>4. Data Storage & Security</h2>
+        <h2>4. Data Storage &amp; Security</h2>
         <div class="highlight-box">
-            <strong>Your data is protected by industry-standard security measures:</strong>
+            <strong>We use industry-standard security measures, but no system is completely secure.</strong>
         </div>
         <ul>
-            <li><strong>In Transit:</strong> All network communication uses TLS/HTTPS (Firebase, Cloudinary, Google APIs)</li>
-            <li><strong>At Rest:</strong> Firebase Firestore (Google Cloud) and Cloudinary encrypt data at rest</li>
-            <li><strong>Local Storage:</strong> Android Room database stores encrypted data in app-private storage</li>
-            <li><strong>Authentication:</strong> Firebase Authentication with email verification and Google Sign-In</li>
-            <li><strong>Access Control:</strong> Firestore security rules restrict data access to the authenticated user only</li>
+            <li><strong>In Transit:</strong> Network communication with Firebase and Cloudinary uses TLS/HTTPS.</li>
+            <li><strong>At Rest:</strong> Firebase Firestore (Google Cloud) and Cloudinary encrypt data at rest according to their respective security documentation.</li>
+            <li><strong>Local Storage:</strong> The app stores data in an Android Room database and in SharedPreferences inside app-private storage. The Room database is not separately encrypted at the database level; it relies on Android's app sandbox and, where enabled, the device's built-in storage encryption. Avoid using the app on rooted or compromised devices.</li>
+            <li><strong>Authentication:</strong> Firebase Authentication with email verification and Google Sign-In. Passwords are managed by Firebase and are never stored by the app.</li>
+            <li><strong>Access Control:</strong> We use Firebase security rules intended to limit Cloud Firestore access to the authenticated account that owns the data.</li>
+            <li><strong>Images:</strong> Product images and logos are stored in Cloudinary and served through public URLs. Anyone with the URL can view the image, so do not upload images containing sensitive personal or confidential information.</li>
+            <li><strong>Exported and Cached Files:</strong> Invoices are saved to your device's Downloads folder, and catalog, cart, and business card files are generated in the app's cache for sharing. These files can remain on your device after you sign out or delete your account and are not removed automatically by account deletion. Delete them manually if you no longer need them.</li>
+            <li><strong>Android Backup:</strong> If device backup is enabled on your phone, Android may back up app preferences (including your business profile fields stored locally) to your Google account. The local database, draft orders, and images are excluded from this backup in the app's backup rules.</li>
         </ul>
 
         <h2>5. Data Sharing</h2>
-        <p>We do <strong>not</strong> sell your personal information. Data is shared only with service providers essential to app functionality:</p>
+        <p>We do <strong>not</strong> sell your personal information. Data is shared only with service providers essential to app functionality, or when you direct us to share it:</p>
         <table class="data-table">
             <thead>
-                <tr><th>Provider</th><th>Purpose</th><th>Data Shared</th></tr>
+                <tr><th>Provider</th><th>Purpose</th><th>Data Involved</th></tr>
             </thead>
             <tbody>
-                <tr><td>Firebase (Google)</td><td>Authentication, Database, Hosting</td><td>Account info, business data, orders, clients, products</td></tr>
-                <tr><td>Cloudinary</td><td>Image Storage & Delivery</td><td>Product images, business logo</td></tr>
-                <tr><td>Google Play Services</td><td>Google Sign-In</td><td>Account credentials (handled by Google)</td></tr>
+                <tr>
+                    <td>Firebase / Google Cloud</td>
+                    <td>Authentication, Cloud Firestore database, and Cloud Functions used for image cleanup</td>
+                    <td>Account information, business data, clients, products, orders, cart, and Cloudinary image IDs</td>
+                </tr>
+                <tr>
+                    <td>Cloudinary</td>
+                    <td>Image storage and delivery</td>
+                    <td>Product images and business logo (served via public URLs)</td>
+                </tr>
+                <tr>
+                    <td>Google Play Services</td>
+                    <td>Google Sign-In</td>
+                    <td>Google account credentials handled by Google (name, email, and profile identifier)</td>
+                </tr>
+                <tr>
+                    <td>Google (Android Backup)</td>
+                    <td>Optional device backup of app preferences</td>
+                    <td>Business profile fields and app preferences stored in SharedPreferences; not the local database or images</td>
+                </tr>
+                <tr>
+                    <td>Google (Gmail)</td>
+                    <td>Support and privacy request email</td>
+                    <td>Your email address and the contents of your message</td>
+                </tr>
             </tbody>
         </table>
-        <p>No data is shared with advertising networks, analytics providers (unless you opt-in), or data brokers.</p>
+        <p>We do not share data with advertising networks, analytics providers, or data brokers.</p>
+        <p><strong>User-directed sharing:</strong> When you share an invoice, catalog, cart summary, or business card through another app (such as email or WhatsApp), that app receives the file you chose to share and handles it under its own privacy policy. This is initiated by you, not by us.</p>
 
-        <h2>6. Your Rights & Controls</h2>
-        <h3>Access & Modify</h3>
+        <h2>6. Your Rights &amp; Controls</h2>
+        <h3>Access &amp; Modify</h3>
         <p>You can view and edit your business profile, clients, products, and orders directly in the app at any time.</p>
 
         <h3>Export Your Data</h3>
-        <p>Generate PDF invoices, product catalogs, and client reports from within the app.</p>
+        <p>You can generate PDF invoices, product catalog PDFs, and cart summary PDFs, and share business card images from within the app. These exports contain the data you choose to include and are saved to your device or shared at your direction.</p>
 
         <h3>Delete Your Account</h3>
-        <p>You can permanently delete your account and all associated data from the app settings. This action:</p>
+        <p>You can permanently delete your account from the app: open <strong>Account → Settings → Dangerous Zone → Delete Account</strong>, type DELETE, and confirm with your password or Google account.</p>
+        <p>If you cannot complete the in-app confirmation, email us at <a href="mailto:studios.2core@gmail.com">studios.2core@gmail.com</a> from the address linked to your account, and we will verify and delete the account for you.</p>
+        <p>Account deletion:</p>
         <ul>
-            <li>Removes your Firestore user document and all subcollections (products, clients, orders, cart, categories)</li>
-            <li>Deletes your product images and business logo from Cloudinary</li>
-            <li>Wipes all local data from your device</li>
-            <li>Signs you out and revokes authentication</li>
+            <li>Removes your Firestore user document and its subcollections (products, clients, orders, cart, and categories). Draft orders exist only on your device.</li>
+            <li>Deletes your product images and business logo from Cloudinary through automated server-side cleanup. If any cleanup fails, contact us and we will finish it.</li>
+            <li>Clears all data from the local Room database on your device and deletes your account-specific preferences. Non-account preferences such as theme and currency may remain on the device.</li>
+            <li>Deletes your authentication account and signs you out.</li>
+            <li>Does <strong>not</strong> delete PDFs or images you saved to Downloads or shared with others. Please delete those manually.</li>
         </ul>
-        <p class="highlight-box">This action is irreversible. Once deleted, data cannot be recovered.</p>
+        <p class="warning-box">Account deletion is irreversible. Once your data is deleted, it cannot be recovered.</p>
 
         <h3>Data Retention</h3>
-        <p>We retain your data as long as your account is active. Upon account deletion, data is removed from our systems within 30 days (Firebase/Cloudinary standard deletion lifecycle).</p>
+        <p>We retain your data as long as your account is active. When you delete your account, we remove app-managed data from live systems, except for any Cloudinary images whose deletion failed (as described above). Residual copies may remain in provider backups or logs for up to 30 days before being deleted through the providers' standard lifecycle. Exported files on your device are not affected. Support emails are kept only as long as needed to resolve your request.</p>
+
+        <h3>Additional Rights</h3>
+        <p>Depending on where you live (including the EEA, UK, and India), you may also have the right to request a copy of your data, correct inaccurate data, restrict or object to certain processing, withdraw consent, or lodge a complaint with your data protection authority. To exercise these rights, contact us using the details below.</p>
 
         <h2>7. Children's Privacy</h2>
-        <p>MyManager is not directed to children under 13 (or 16 in certain jurisdictions). We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us immediately.</p>
+        <p>MyManager is not directed to children under 13 (or a higher age if required by your local law). We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us and we will delete it.</p>
 
         <h2>8. Changes to This Policy</h2>
-        <p>We may update this Privacy Policy from time to time. Changes will be posted in the app and on this page with an updated "Last Updated" date. Continued use of the app after changes constitutes acceptance.</p>
+        <p>We may update this Privacy Policy from time to time. The current version will always be available at this URL and linked in the app under <strong>Account → Settings → Help &amp; Support → Privacy Policy</strong>. When we make material changes, we will update the "Last Updated" date and, where required, provide additional notice. Continued use of the app after changes constitutes acceptance.</p>
 
         <h2>9. Legal Basis (GDPR)</h2>
-        <p>For users in the European Economic Area, our legal bases for processing are:</p>
+        <p>For users in the European Economic Area and the UK, our legal bases for processing are:</p>
         <ul>
-            <li><strong>Contract Performance:</strong> Providing the app's core features</li>
-            <li><strong>Legitimate Interest:</strong> Security, fraud prevention, service improvement</li>
-            <li><strong>Consent:</strong> Optional data (business profile, images) and marketing communications</li>
+            <li><strong>Contract Performance:</strong> Providing the app's core features, including account, catalog, orders, and invoicing.</li>
+            <li><strong>Legitimate Interest:</strong> Security, fraud prevention, abuse prevention, and service diagnostics.</li>
+            <li><strong>Consent:</strong> Optional business profile details, images, and support communications; you can remove this data at any time.</li>
         </ul>
+        <p>Google and Cloudinary may process data in countries other than yours using appropriate safeguards such as standard contractual clauses. We do not use your data for marketing.</p>
 
         <div class="contact-box">
             <h2>Contact Us</h2>
-            <p>Questions about this Privacy Policy or your data?</p>
+            <p>Questions about this Privacy Policy, your data, or an account deletion request?</p>
             <p style="margin-top: 1rem; font-size: 1.1rem;">
-                <a href="mailto:studios.2core@gmail.com">studios.2core@gmail.com</a>
+                <a href="mailto:studios.2core@gmail.com?subject=Privacy%20Request">studios.2core@gmail.com</a>
             </p>
+            <p style="margin-top: 1rem; font-size: 0.95rem;">Please use the subject line "Privacy Request" so we can route your message. We aim to respond within 30 days.</p>
         </div>
 
         <footer>

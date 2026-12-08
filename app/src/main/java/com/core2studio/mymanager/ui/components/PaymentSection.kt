@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.components
 
+import android.content.res.Configuration
+import com.core2studio.mymanager.theme.AppTextStyles
+import com.core2studio.mymanager.theme.MyManagerTheme
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -32,7 +36,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,7 +51,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.theme.HeartwoodAlpha
+import com.core2studio.mymanager.theme.statusColor
+import com.core2studio.mymanager.theme.statusContentColor
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
+import java.util.Locale
 
 @Composable
 fun PaymentSection(
@@ -76,18 +86,14 @@ fun PaymentSection(
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("Payment Status", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-                Text("Set the current payment status", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.payment_status_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.payment_status_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val statusOptions = listOf(
-                        Pair("PENDING", com.core2studio.mymanager.theme.StatusPending),
-                        Pair("PARTIAL", com.core2studio.mymanager.theme.StatusPartial),
-                        Pair("COMPLETED", com.core2studio.mymanager.theme.StatusCompleted)
-                    )
+                    val statusOptions = listOf("PENDING", "PARTIAL", "COMPLETED").map { it to statusColor(it) }
                     statusOptions.forEach { (key, color) ->
                         StatusCard(
                             label = key,
@@ -108,8 +114,8 @@ fun PaymentSection(
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("Paid Amount", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-                Text("Enter the amount received from client", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.payment_paid_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.payment_paid_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 // Custom boxed field with currency prefix cell
                 val borderColor = if (isPaidEditable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
@@ -181,7 +187,7 @@ fun PaymentSection(
                     if (!isPaidEditable) {
                         Icon(
                             imageVector = Icons.Filled.Lock,
-                            contentDescription = "Amount not editable",
+                            contentDescription = stringResource(R.string.payment_amount_locked_desc),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .padding(end = 12.dp)
@@ -199,19 +205,19 @@ fun PaymentSection(
             shape = RoundedCornerShape(12.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("Payment Method", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-                Text("Select how the client is paying", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.payment_method_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.payment_method_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     val methods = listOf(
-                        Triple("Cash", Icons.Filled.AttachMoney, "Cash"),
-                        Triple("UPI", Icons.Filled.AccountBalance, "UPI"),
-                        Triple("Card", Icons.Filled.CreditCard, "Card"),
-                        Triple("Bank Transfer", Icons.Filled.Business, "Bank"),
-                        Triple("Other", Icons.Filled.MoreHoriz, "Other")
+                        Triple("Cash", Icons.Filled.AttachMoney, stringResource(R.string.payment_method_cash)),
+                        Triple("UPI", Icons.Filled.AccountBalance, stringResource(R.string.payment_method_upi)),
+                        Triple("Card", Icons.Filled.CreditCard, stringResource(R.string.payment_method_card)),
+                        Triple("Bank Transfer", Icons.Filled.Business, stringResource(R.string.payment_method_bank)),
+                        Triple("Other", Icons.Filled.MoreHoriz, stringResource(R.string.payment_method_other))
                     )
                     methods.forEach { (key, icon, shortLabel) ->
                         MethodCard(
@@ -234,21 +240,17 @@ fun PaymentSection(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("Transaction Reference (Optional)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
-                    Text("UTR, Transaction ID, or reference number", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.payment_txn_title), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.payment_txn_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = referenceNumber,
                         onValueChange = onReferenceChange,
-                        placeholder = { Text("Enter reference number") },
+                        placeholder = { Text(stringResource(R.string.payment_txn_placeholder)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         leadingIcon = { Icon(Icons.Filled.Description, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            cursorColor = MaterialTheme.colorScheme.primary
-                        )
+                        colors = appTextFieldColors()
                     )
                 }
             }
@@ -263,16 +265,16 @@ fun PaymentSection(
                 if (paidAmount != 0.0) onPaidAmountChange(0.0)
             }
             "COMPLETED" -> {
-                rawPaidText = if (grandTotal > 0) String.format("%.2f", grandTotal) else "0.00"
+                rawPaidText = if (grandTotal > 0) String.format(Locale.US, "%.2f", grandTotal) else "0.00"
                 if (paidAmount != grandTotal) onPaidAmountChange(grandTotal)
             }
             "PARTIAL" -> {
                 if (grandTotal > 0.0 && paidAmount >= grandTotal) {
                     val clamped = (grandTotal - 0.01).coerceAtLeast(0.0)
-                    rawPaidText = String.format("%.2f", clamped)
+                    rawPaidText = String.format(Locale.US, "%.2f", clamped)
                     onPaidAmountChange(clamped)
                 } else {
-                    rawPaidText = if (paidAmount > 0.0) String.format("%.2f", paidAmount) else ""
+                    rawPaidText = if (paidAmount > 0.0) String.format(Locale.US, "%.2f", paidAmount) else ""
                 }
             }
         }
@@ -305,8 +307,8 @@ private fun StatusCard(
         ) {
             Text(
                 label.lowercase().replaceFirstChar { it.titlecase() },
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                style = AppTextStyles.labelEmphasis,
+                color = if (isSelected) statusContentColor(selectedColor) else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 softWrap = false,
@@ -325,7 +327,7 @@ private fun MethodCard(
     modifier: Modifier = Modifier
 ) {
     val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surface
+    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = HeartwoodAlpha.Selected) else MaterialTheme.colorScheme.surface
     val iconTint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
 
     Card(
@@ -350,5 +352,26 @@ private fun MethodCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PaymentSectionPreview() {
+    MyManagerTheme {
+        PaymentSection(
+            status = "PARTIAL",
+            onStatusChange = {},
+            paidAmount = 500.0,
+            onPaidAmountChange = {},
+            paymentMethod = "UPI",
+            onPaymentMethodChange = {},
+            referenceNumber = "UTR123456789",
+            onReferenceChange = {},
+            grandTotal = 1999.0,
+            currencySymbol = "₹",
+            modifier = Modifier.width(360.dp)
+        )
     }
 }

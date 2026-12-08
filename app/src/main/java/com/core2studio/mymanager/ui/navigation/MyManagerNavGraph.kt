@@ -29,6 +29,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -55,11 +63,11 @@ import com.core2studio.mymanager.ui.screens.products.ProductViewModel
 import com.core2studio.mymanager.ui.screens.products.ProductsScreen
 import com.core2studio.mymanager.ui.screens.settings.BusinessCardScreen
 import com.core2studio.mymanager.ui.screens.settings.BusinessInfoScreen
+import com.core2studio.mymanager.ui.screens.settings.FaqScreen
 import com.core2studio.mymanager.ui.screens.settings.GstSettingsScreen
 import com.core2studio.mymanager.ui.screens.settings.SettingsScreen
 import com.core2studio.mymanager.ui.screens.settings.SettingsViewModel
 import com.core2studio.mymanager.ui.screens.settings.UserProfileScreen
-import com.core2studio.mymanager.ui.screens.orders.AddOrderScreen
 import com.core2studio.mymanager.ui.screens.orders.CreateOrderScreen
 import com.core2studio.mymanager.ui.screens.orders.CreateOrderViewModel
 import com.core2studio.mymanager.ui.screens.orders.OrderDetailScreen
@@ -71,17 +79,19 @@ import com.core2studio.mymanager.ui.screens.cart.CartViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
 
 sealed class BottomNavItem(
     val route: String,
-    val label: String,
+    val labelRes: Int,
     val icon: ImageVector
 ) {
-    data object Dashboard : com.core2studio.mymanager.ui.navigation.BottomNavItem("dashboard", "Dashboard", Icons.Filled.Home)
-    data object Catalog : com.core2studio.mymanager.ui.navigation.BottomNavItem("categories", "Catalog", Icons.Filled.Category)
-    data object Orders : com.core2studio.mymanager.ui.navigation.BottomNavItem("orders", "Orders", Icons.Filled.Receipt)
-    data object Clients : com.core2studio.mymanager.ui.navigation.BottomNavItem("clients", "Clients", Icons.Filled.People)
-    data object Settings : com.core2studio.mymanager.ui.navigation.BottomNavItem("settings", "Account", Icons.Filled.ManageAccounts)
+    data object Dashboard : com.core2studio.mymanager.ui.navigation.BottomNavItem("dashboard", R.string.nav_dashboard, Icons.Filled.Home)
+    data object Catalog : com.core2studio.mymanager.ui.navigation.BottomNavItem("categories", R.string.nav_catalog, Icons.Filled.Category)
+    data object Orders : com.core2studio.mymanager.ui.navigation.BottomNavItem("orders", R.string.nav_orders, Icons.Filled.Receipt)
+    data object Clients : com.core2studio.mymanager.ui.navigation.BottomNavItem("clients", R.string.nav_clients, Icons.Filled.People)
+    data object Settings : com.core2studio.mymanager.ui.navigation.BottomNavItem("settings", R.string.nav_account, Icons.Filled.ManageAccounts)
 }
 
 private val bottomNavItems = listOf(
@@ -104,6 +114,13 @@ fun MyManagerNavGraph(
     // Google Sign-In must be at the root so it's available from both auth and main content
     val context = LocalContext.current
     val webClientId = androidx.compose.ui.res.stringResource(com.core2studio.mymanager.R.string.google_web_client_id)
+    val errTokenMissing = stringResource(R.string.account_google_signin_token_error)
+    val errCancelled = stringResource(R.string.account_google_signin_cancelled)
+    val errCancelledByUser = stringResource(R.string.account_google_signin_cancelled_by_user)
+    val errTimeout = stringResource(R.string.account_google_signin_timeout)
+    val errNetwork = stringResource(R.string.account_google_signin_network_error)
+    val errFailedWithCode = stringResource(R.string.account_google_signin_error_code)
+    val errFailed = stringResource(R.string.account_google_signin_failed)
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -118,28 +135,28 @@ fun MyManagerNavGraph(
                     authViewModel.signInWithGoogle(idToken)
                 } else {
                     Log.e("MyManager", "Google Sign-In: idToken is null")
-                    authViewModel.setGoogleSignInError("Google sign-in failed: could not get authentication token. Please try again.")
+                    authViewModel.setGoogleSignInError(errTokenMissing)
                 }
             } catch (e: ApiException) {
                 Log.e("MyManager", "Google Sign-In failed with ApiException: ${e.statusCode}", e)
                 val message = when (e.statusCode) {
-                    12500 -> "Google sign-in was cancelled. Please try again."
-                    12501 -> "Google sign-in was cancelled by the user."
-                    12502 -> "Sign-in timed out. Please try again."
-                    12503 -> "Network error. Please check your connection and try again."
-                    else -> "Google sign-in failed (error ${e.statusCode}). Please try again."
+                    12500 -> errCancelled
+                    12501 -> errCancelledByUser
+                    12502 -> errTimeout
+                    12503 -> errNetwork
+                    else -> errFailedWithCode.replace("%1\$d", e.statusCode.toString())
                 }
                 authViewModel.setGoogleSignInError(message)
             } catch (e: Exception) {
                 Log.e("MyManager", "Google Sign-In failed", e)
-                authViewModel.setGoogleSignInError("Google sign-in failed. Please try again.")
+                authViewModel.setGoogleSignInError(errFailed)
             }
         } else {
             Log.e("MyManager", "Google Sign-In cancelled or failed: resultCode=${result.resultCode}, data=${result.data != null}")
             // RESULT_CANCELED with data means Play Services returned a failure result
             // (e.g. SHA-1/config mismatch). Plain back-out has data == null — stay quiet.
             if (result.resultCode != Activity.RESULT_CANCELED || result.data != null) {
-                authViewModel.setGoogleSignInError("Google sign-in failed. Please try again.")
+                authViewModel.setGoogleSignInError(errFailed)
             }
         }
         authViewModel.onGoogleSignInHandled()
@@ -184,12 +201,41 @@ fun MyManagerNavGraph(
     }
 }
 
+private const val NAV_ANIM_MS = 300
+private val NavEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+private val forwardEnterTransition: EnterTransition =
+    slideInHorizontally(tween(NAV_ANIM_MS, easing = NavEasing)) { it / 4 } +
+        fadeIn(tween(NAV_ANIM_MS, easing = NavEasing))
+
+private val forwardExitTransition: ExitTransition =
+    slideOutHorizontally(tween(NAV_ANIM_MS, easing = NavEasing)) { -it / 4 } +
+        fadeOut(tween(NAV_ANIM_MS, easing = NavEasing))
+
+private val backwardEnterTransition: EnterTransition =
+    slideInHorizontally(tween(NAV_ANIM_MS, easing = NavEasing)) { -it / 4 } +
+        fadeIn(tween(NAV_ANIM_MS, easing = NavEasing))
+
+private val backwardExitTransition: ExitTransition =
+    slideOutHorizontally(tween(NAV_ANIM_MS, easing = NavEasing)) { it / 4 } +
+        fadeOut(tween(NAV_ANIM_MS, easing = NavEasing))
+
+private val crossfadeEnter: EnterTransition = fadeIn(tween(NAV_ANIM_MS))
+private val crossfadeExit: ExitTransition = fadeOut(tween(NAV_ANIM_MS))
+
 @Composable
 private fun AuthContent(authViewModel: com.core2studio.mymanager.ui.screens.auth.AuthViewModel) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
 
-    NavHost(navController = navController, startDestination = "login") {
+    NavHost(
+        navController = navController,
+        startDestination = "login",
+        enterTransition = { crossfadeEnter },
+        exitTransition = { crossfadeExit },
+        popEnterTransition = { crossfadeEnter },
+        popExitTransition = { crossfadeExit }
+    ) {
         composable("login") {
             com.core2studio.mymanager.ui.screens.auth.LoginScreen(
                 viewModel = authViewModel,
@@ -302,10 +348,10 @@ private fun MainContent(
                             icon = {
                                 Icon(
                                     imageVector = item.icon,
-                                    contentDescription = item.label
+                                    contentDescription = stringResource(item.labelRes)
                                 )
                             },
-                            label = { Text(text = item.label) },
+                            label = { Text(text = stringResource(item.labelRes)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -322,9 +368,18 @@ private fun MainContent(
         NavHost(
             navController = navController,
             startDestination = "dashboard",
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = { forwardEnterTransition },
+            exitTransition = { forwardExitTransition },
+            popEnterTransition = { backwardEnterTransition },
+            popExitTransition = { backwardExitTransition }
         ) {
-            composable("dashboard") {
+            composable("dashboard",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
                 val uiState by dashboardViewModel.uiState.collectAsState()
                 com.core2studio.mymanager.ui.screens.dashboard.DashboardScreen(
                     onNavigateToOrders = { navController.navigate("create_order") },
@@ -353,13 +408,19 @@ private fun MainContent(
                     products = uiState.recentProducts,
                     totalProductCount = uiState.totalProductCount,
                     isRefreshing = uiState.isRefreshing,
+                    isLoading = uiState.isLoading,
                     onRefresh = { dashboardViewModel.refresh() },
                     errorMessage = uiState.errorMessage,
                     onDismissError = { dashboardViewModel.clearError() }
                 )
             }
 
-            composable("categories") {
+            composable("categories",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
                 val uiState by categoryViewModel.uiState.collectAsState()
                 val cartUiState by cartViewModel.uiState.collectAsState()
                 com.core2studio.mymanager.ui.screens.categories.CategoriesScreen(
@@ -371,6 +432,7 @@ private fun MainContent(
                     onAddCategory = { name, desc -> categoryViewModel.addCategory(name, desc) },
                     onUpdateCategory = { category -> categoryViewModel.updateCategory(category) },
                     onDeleteCategory = { category -> categoryViewModel.deleteCategory(category) },
+                    isLoading = uiState.isLoading,
                     errorMessage = uiState.errorMessage,
                     onDismissError = { categoryViewModel.clearError() }
                 )
@@ -387,15 +449,17 @@ private fun MainContent(
                 androidx.compose.runtime.LaunchedEffect(categoryId) {
                     productViewModel.loadProducts(categoryId)
                 }
+                val shareProductSubject = stringResource(R.string.nav_product_catalog_subject)
+                val shareProductChooserTitle = stringResource(R.string.nav_share_product)
                 androidx.compose.runtime.LaunchedEffect(shareUiState.shareUri) {
                     shareUiState.shareUri?.let { uri ->
                         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "application/pdf"
                             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "Product Catalog")
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, shareProductSubject)
                             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        context.startActivity(android.content.Intent.createChooser(intent, "Share Product"))
+                        context.startActivity(android.content.Intent.createChooser(intent, shareProductChooserTitle))
                         productViewModel.clearShareUri()
                     }
                 }
@@ -426,6 +490,7 @@ private fun MainContent(
             ) { backStackEntry ->
                 val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
                 val context = androidx.compose.ui.platform.LocalContext.current
+                val uiState by productViewModel.uiState.collectAsState()
                 com.core2studio.mymanager.ui.screens.products.AddProductScreen(
                     categoryId = categoryId,
                     onBack = { navController.popBackStack() },
@@ -433,7 +498,9 @@ private fun MainContent(
                         val uris = imageUriStrings.map { android.net.Uri.parse(it) }
                         productViewModel.addProduct(categoryId, name, desc, price, uris, context, hsnSacCode, hsnSacType)
                         navController.popBackStack()
-                    }
+                    },
+                    errorMessage = uiState.errorMessage,
+                    onDismissError = { productViewModel.clearError() }
                 )
             }
 
@@ -466,6 +533,7 @@ private fun MainContent(
                         cartViewModel.addToCart(product, quantity)
                         navController.popBackStack()
                     },
+                    isDetailLoading = uiState.isDetailLoading,
                     errorMessage = uiState.errorMessage,
                     onDismissError = { productViewModel.clearError() }
                 )
@@ -474,15 +542,17 @@ private fun MainContent(
             composable("cart") {
                 val cartShareUiState by cartViewModel.shareUiState.collectAsState()
                 val context = androidx.compose.ui.platform.LocalContext.current
+                val shareCartSubject = stringResource(R.string.nav_cart_summary_subject)
+                val shareCartChooserTitle = stringResource(R.string.nav_share_cart)
                 androidx.compose.runtime.LaunchedEffect(cartShareUiState.shareUri) {
                     cartShareUiState.shareUri?.let { uri ->
                         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "application/pdf"
                             putExtra(android.content.Intent.EXTRA_STREAM, uri)
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "Cart Summary")
+                            putExtra(android.content.Intent.EXTRA_SUBJECT, shareCartSubject)
                             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        context.startActivity(android.content.Intent.createChooser(intent, "Share Cart"))
+                        context.startActivity(android.content.Intent.createChooser(intent, shareCartChooserTitle))
                         cartViewModel.clearShareUri()
                     }
                 }
@@ -510,8 +580,14 @@ private fun MainContent(
                 )
             }
 
-            composable("orders") {
+            composable("orders",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
                 val uiState by orderViewModel.uiState.collectAsState()
+                val unknownClientLabel = stringResource(R.string.nav_unknown_client)
                 com.core2studio.mymanager.ui.screens.orders.OrdersScreen(
                     onAddOrder = { navController.navigate("create_order") },
                     onOrderClick = { orderId -> navController.navigate("order/$orderId") },
@@ -520,8 +596,9 @@ private fun MainContent(
                     filteredOrders = uiState.filteredOrders,
                     onSearchQueryChange = { orderViewModel.onSearchQueryChange(it) },
                     clientNameResolver = { clientId ->
-                        uiState.clients[clientId]?.name ?: "Unknown"
+                        uiState.clients[clientId]?.name ?: unknownClientLabel
                     },
+                    isLoading = uiState.isLoading,
                     errorMessage = uiState.errorMessage,
                     onDismissError = { orderViewModel.clearError() }
                 )
@@ -534,7 +611,7 @@ private fun MainContent(
                 val orderId = backStackEntry.arguments?.getString("orderId") ?: ""
                 val uiState by orderViewModel.uiState.collectAsState()
                 val order = uiState.orders.find { it.id == orderId }
-                val clientName = order?.let { uiState.clients[it.clientId]?.name ?: "Unknown" } ?: "Unknown"
+                val clientName = order?.let { uiState.clients[it.clientId]?.name ?: stringResource(R.string.nav_unknown_client) } ?: stringResource(R.string.nav_unknown_client)
                 com.core2studio.mymanager.ui.screens.orders.OrderDetailScreen(
                     order = order,
                     clientName = clientName,
@@ -544,33 +621,10 @@ private fun MainContent(
                     invoiceUri = uiState.invoiceUri,
                     invoiceMessage = uiState.invoiceMessage,
                     onClearUri = { orderViewModel.clearInvoiceUri() },
-                    onClearMessage = { orderViewModel.clearInvoiceMessage() }
-                )
-            }
-
-            composable("add_order") {
-                val uiState by orderViewModel.uiState.collectAsState()
-                com.core2studio.mymanager.ui.screens.orders.AddOrderScreen(
-                    onBack = { navController.popBackStack() },
-                    clients = uiState.allClients,
-                    onAddClient = { name, phone, email, address ->
-                        orderViewModel.addClient(name, phone, email, address)
-                    },
-                    onSave = { clientId, productName, quantity, unitPrice, amount, paid, status, paymentMethod, notes, customFields ->
-                        orderViewModel.addOrder(
-                            clientId,
-                            productName,
-                            quantity,
-                            unitPrice,
-                            amount,
-                            paid,
-                            status,
-                            paymentMethod,
-                            customFields,
-                            notes
-                        )
-                        navController.popBackStack()
-                    }
+                    onClearMessage = { orderViewModel.clearInvoiceMessage() },
+                    isLoading = uiState.isLoading,
+                    errorMessage = uiState.errorMessage,
+                    onDismissError = { orderViewModel.clearError() }
                 )
             }
 
@@ -595,7 +649,12 @@ private fun MainContent(
                 )
             }
 
-            composable("clients") {
+            composable("clients",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
                 val uiState by clientViewModel.uiState.collectAsState()
                 com.core2studio.mymanager.ui.screens.clients.ClientsScreen(
                     onClientClick = { clientId -> navController.navigate("client/$clientId") },
@@ -609,6 +668,7 @@ private fun MainContent(
                     onAddClient = { name, phone, email, address ->
                         clientViewModel.addClient(name, phone, email, address)
                     },
+                    isLoading = uiState.isLoading,
                     errorMessage = uiState.errorMessage,
                     onDismissError = { clientViewModel.clearError() }
                 )
@@ -653,11 +713,19 @@ private fun MainContent(
                     onDismissEditDialog = { clientViewModel.dismissEditDialog() },
                     onConfirmEdit = { name, phone, email, address ->
                         clientViewModel.updateClient(clientId, name, phone, email, address)
-                    }
+                    },
+                    isDetailLoading = uiState.isDetailLoading,
+                    errorMessage = uiState.errorMessage,
+                    onDismissError = { clientViewModel.clearError() }
                 )
             }
 
-            composable("settings") {
+            composable("settings",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
                 val uiState by settingsViewModel.uiState.collectAsState()
                 val onBusinessInfoClick = remember { { navController.navigate("business_info") } }
                 val onProfileClick = remember { { navController.navigate("user_profile") } }
@@ -686,8 +754,20 @@ private fun MainContent(
                     currencyCode = uiState.currencyCode,
                     onCurrencySelected = { settingsViewModel.saveCurrency(it) },
                     onBack = { navController.popBackStack() },
+                    onFaqClick = { navController.navigate("faq") },
                     settingsViewModel = settingsViewModel,
                     onAccountDeleted = { authViewModel.signOut() }
+                )
+            }
+
+            composable("faq",
+                enterTransition = { crossfadeEnter },
+                exitTransition = { crossfadeExit },
+                popEnterTransition = { crossfadeEnter },
+                popExitTransition = { crossfadeExit }
+            ) {
+                com.core2studio.mymanager.ui.screens.settings.FaqScreen(
+                    onBack = { navController.popBackStack() }
                 )
             }
 
@@ -709,6 +789,8 @@ private fun MainContent(
                     onClearLogo = { settingsViewModel.clearLogo() },
                     onViewBusinessCard = { navController.navigate("business_card") },
                     onGstSettingsClick = { navController.navigate("gst_settings") },
+                    message = uiState.message,
+                    onClearMessage = { settingsViewModel.clearMessage() },
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -736,6 +818,8 @@ private fun MainContent(
                         )
                         navController.popBackStack()
                     },
+                    message = uiState.message,
+                    onClearMessage = { settingsViewModel.clearMessage() },
                     onBack = { navController.popBackStack() }
                 )
             }

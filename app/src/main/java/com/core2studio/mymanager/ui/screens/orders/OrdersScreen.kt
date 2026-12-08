@@ -30,10 +30,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Order
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 import com.core2studio.mymanager.ui.components.EmptyState
+import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerFAB
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
@@ -53,6 +56,7 @@ fun OrdersScreen(
     filteredOrders: List<Order> = emptyList(),
     onSearchQueryChange: (String) -> Unit = {},
     clientNameResolver: (String) -> String = { "Unknown Client" },
+    isLoading: Boolean = false,
     errorMessage: String? = null,
     onDismissError: () -> Unit = {}
 ) {
@@ -64,6 +68,11 @@ fun OrdersScreen(
 
     val displayOrders = remember(filteredOrders, filterState) {
         var result = filteredOrders
+
+        // Apply status filter
+        if (filterState.status != "All") {
+            result = result.filter { it.status.equals(filterState.status, ignoreCase = true) }
+        }
 
         // Apply date filter
         result = applyDateFilter(result, filterState.dateOption, filterState.customStartDate, filterState.customEndDate)
@@ -77,12 +86,12 @@ fun OrdersScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "Orders",
+                title = stringResource(R.string.orders_title),
                 actions = {
                     IconButton(onClick = { showSearch = !showSearch }) {
                         Icon(
                             imageVector = Icons.Filled.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.orders_search_desc),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -101,7 +110,7 @@ fun OrdersScreen(
                         IconButton(onClick = { showFilterSheet = true }) {
                             Icon(
                                 imageVector = Icons.Filled.FilterList,
-                                contentDescription = "Filter",
+                                contentDescription = stringResource(R.string.orders_filter_desc),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -113,7 +122,7 @@ fun OrdersScreen(
             MyManagerFAB(
                 onClick = onAddOrder,
                 icon = Icons.Filled.Add,
-                text = "New Order"
+                text = stringResource(R.string.orders_new_order)
             )
         },
         snackbarHost = {
@@ -137,19 +146,25 @@ fun OrdersScreen(
                         onSearchQueryChange("")
                         showSearch = false
                     },
-                    placeholder = "Search orders...",
+                    placeholder = stringResource(R.string.orders_search_placeholder),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
 
-            AnimatedVisibility(visible = displayOrders.isEmpty()) {
-                EmptyState(
-                    message = when {
-                        searchQuery.isNotBlank() -> "No orders found"
-                        filterState.isActive -> "No matching orders"
-                        else -> "No orders yet"
-                    },
+            if (isLoading && displayOrders.isEmpty()) {
+                LoadingIndicator(
+                    modifier = Modifier.fillMaxSize()
                 )
+            } else {
+                AnimatedVisibility(visible = displayOrders.isEmpty()) {
+                    EmptyState(
+                        message = when {
+                            searchQuery.isNotBlank() -> stringResource(R.string.orders_empty_search)
+                            filterState.isActive -> stringResource(R.string.orders_empty_filtered)
+                            else -> stringResource(R.string.orders_empty)
+                        },
+                    )
+                }
             }
 
             AnimatedVisibility(visible = displayOrders.isNotEmpty()) {
@@ -185,7 +200,7 @@ fun OrdersScreen(
                                     )
                                     if (order.paidAmount < order.amount) {
                                         Text(
-                                            text = "Paid: ${CurrencyUtils.formatCurrency(order.paidAmount, CurrencyUtils.loadCurrencyCode(context))}",
+                                            text = stringResource(R.string.orders_paid_amount, CurrencyUtils.formatCurrency(order.paidAmount, CurrencyUtils.loadCurrencyCode(context))),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

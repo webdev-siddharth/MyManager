@@ -1,6 +1,8 @@
 package com.core2studio.mymanager.ui.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -24,6 +26,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.theme.MyManagerTheme
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun SearchBar(
@@ -31,7 +38,7 @@ fun SearchBar(
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search..."
+    placeholder: String = stringResource(R.string.search_placeholder)
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -47,7 +54,7 @@ fun SearchBar(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Filled.Search,
-                contentDescription = "Search",
+                contentDescription = stringResource(R.string.search_icon_desc),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
@@ -56,7 +63,7 @@ fun SearchBar(
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.search_clear_desc),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -75,6 +82,20 @@ fun SearchBar(
             .fillMaxWidth()
             .focusRequester(focusRequester)
     )
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SearchBarPreview() {
+    MyManagerTheme {
+        SearchBar(
+            query = "",
+            onQueryChange = {},
+            onClear = {},
+            modifier = Modifier.width(320.dp)
+        )
+    }
 }
 
 fun highlightText(text: String, query: String): androidx.compose.ui.text.AnnotatedString {

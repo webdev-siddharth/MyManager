@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.auth.UserProfileRepository
 import com.core2studio.mymanager.data.firestore.FirestoreUserRepository
@@ -46,7 +48,7 @@ class SettingsViewModel(
     private val firestoreUserRepository: FirestoreUserRepository,
     private val database: MyManagerDatabase,
     private val cloudinaryStorage: CloudinaryStorage,
-    private val context: Context
+    private val context: MyManagerApplication
 ) : ViewModel() {
 
     companion object {
@@ -170,12 +172,17 @@ class SettingsViewModel(
             ?.putString(KEY_GST_TYPE, gstType)
             ?.apply()
 
+        _uiState.value = _uiState.value.copy(message = context.getString(R.string.business_info_saved))
+
         val uid = authRepository.userId
         if (uid != null) {
             viewModelScope.launch {
                 userProfileRepository.saveBusinessInfo(uid, name, email, phone, address, logoUrl, gstin, website, gstEnabled, gstPricingMode, gstRate, gstType)
                     .onFailure { e ->
                         android.util.Log.e("SettingsViewModel", "Failed to save business info", e)
+                        _uiState.value = _uiState.value.copy(
+                            message = context.getString(R.string.business_info_save_failed, e.message ?: "")
+                        )
                     }
             }
         }
@@ -211,7 +218,7 @@ class SettingsViewModel(
             }.onFailure { e ->
                 _uiState.value = _uiState.value.copy(
                     isUploadingLogo = false,
-                    message = "Failed to upload logo: ${e.message}"
+                    message = context.getString(R.string.logo_upload_failed, e.message ?: "")
                 )
             }
         }
@@ -286,95 +293,113 @@ class SettingsViewModel(
         com.core2studio.mymanager.data.utils.CurrencyUtils.saveCurrencyCode(context, code)
     }
 
+    /** Google-only accounts have no password, so deletion must be confirmed with Google. */
+    fun requiresGoogleVerification(): Boolean =
+        authRepository.hasGoogleProvider && !authRepository.hasPasswordProvider
+
     fun deleteAccount(password: String, onResult: (Boolean, String?) -> Unit) {
         viewModelScope.launch {
             val uid = authRepository.userId ?: run {
-                onResult(false, "User not signed in")
+                onResult(false, context.getString(R.string.account_not_signed_in))
                 return@launch
             }
 
-            _uiState.value = _uiState.value.copy(message = "Deleting account...")
+            _uiState.value = _uiState.value.copy(message = context.getString(R.string.account_deleting))
 
-            val errors = mutableListOf<String>()
-
-            try {
-                authRepository.reauthenticate(password).onFailure { e ->
-                    onResult(false, "Re-authentication failed: ${e.message}")
-                    return@launch
-                }
-
-                val profile = userProfileRepository.getProfile(uid)
-                val logoPublicId = extractPublicIdFromUrl(profile?.businessLogoUrl)
-
-                // 1. Cloud data first: Firestore rules require an authenticated session,
-                //    so the auth user may only be removed after its documents are gone.
-                //    Aborting here leaves local data untouched, so a retry is safe.
-                val firestoreRes = firestoreUserRepository.deleteUserAccount(uid)
-                firestoreRes.onFailure { e ->
-                    android.util.Log.e("SettingsViewModel", "Failed to delete Firestore data", e)
-                    onResult(
-                        false,
-                        "Could not delete your cloud data: ${e.message}. Nothing was removed locally — please try again."
-                    )
-                    return@launch
-                }
-                val productPublicIds = firestoreRes.getOrDefault(emptyList())
-
-                // 2. Cloudinary assets (best effort: report as warnings, never fatal)
-                val allCloudinaryIds = buildList {
-                    logoPublicId?.let { add(it) }
-                    addAll(productPublicIds)
-                }
-                if (allCloudinaryIds.isNotEmpty()) {
-                    cloudinaryStorage.deleteImages(allCloudinaryIds).onFailure { e ->
-                        errors.add("Cloudinary images: ${e.message}")
-                        android.util.Log.e("SettingsViewModel", "Failed to delete Cloudinary images", e)
-                    }
-                }
-
-                // 3. Remove the auth account. Only once this succeeds is it correct to
-                //    report success or wipe the local database.
-                authRepository.deleteUser().onFailure { e ->
-                    android.util.Log.e("SettingsViewModel", "Failed to delete auth user", e)
-                    onResult(false, "Could not finish deleting your account: ${e.message}. Please try again.")
-                    return@launch
-                }
-
-                try {
-                    withContext(Dispatchers.IO) {
-                        database.deleteAllUserData(uid)
-                    }
-                } catch (e: Exception) {
-                    errors.add("Local database: ${e.message}")
-                    android.util.Log.e("SettingsViewModel", "Failed to delete local data", e)
-                }
-
-                val prefsFile = File(context.filesDir.parent, "shared_prefs/${PREFS_PREFIX}$uid.xml")
-                if (prefsFile.exists()) {
-                    prefsFile.delete()
-                }
-
-                _uiState.value = SettingsUiState(accountEmail = null)
-                currentPrefs = null
-
-                val message = if (errors.isEmpty()) {
-                    "Account deleted successfully"
-                } else {
-                    "Account deleted with warnings: ${errors.joinToString(", ")}"
-                }
-                onResult(true, message)
-
-            } catch (e: Exception) {
-                android.util.Log.e("SettingsViewModel", "Account deletion failed", e)
-                onResult(false, "Failed to delete account: ${e.message}")
+            authRepository.reauthenticate(password).onFailure { e ->
+                _uiState.value = _uiState.value.copy(message = null)
+                onResult(false, context.getString(R.string.account_reauth_failed, e.message ?: ""))
+                return@launch
             }
+
+            deleteAccountData(uid, onResult)
         }
     }
 
-    private fun extractPublicIdFromUrl(url: String?): String? {
-        return url?.let {
-            val pattern = "upload/v\\d+/(.+)\\.".toRegex()
-            pattern.find(it)?.groupValues?.get(1)
+    fun deleteAccountWithGoogle(idToken: String, onResult: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            val uid = authRepository.userId ?: run {
+                onResult(false, context.getString(R.string.account_not_signed_in))
+                return@launch
+            }
+
+            _uiState.value = _uiState.value.copy(message = context.getString(R.string.account_deleting))
+
+            authRepository.reauthenticateWithGoogle(idToken).onFailure { e ->
+                _uiState.value = _uiState.value.copy(message = null)
+                onResult(false, context.getString(R.string.account_reauth_failed, e.message ?: ""))
+                return@launch
+            }
+
+            deleteAccountData(uid, onResult)
+        }
+    }
+
+    private suspend fun deleteAccountData(uid: String, onResult: (Boolean, String?) -> Unit) {
+        val errors = mutableListOf<String>()
+
+        try {
+            // 1. Cloud data first: Firestore rules require an authenticated session,
+            //    so the auth user may only be removed after its documents are gone.
+            //    Aborting here leaves local data untouched, so a retry is safe.
+            val firestoreRes = firestoreUserRepository.deleteUserAccount(uid)
+            if (firestoreRes.isFailure) {
+                val e = firestoreRes.exceptionOrNull()
+                android.util.Log.e("SettingsViewModel", "Failed to delete Firestore data", e)
+                _uiState.value = _uiState.value.copy(message = null)
+                onResult(
+                    false,
+                    context.getString(R.string.account_cloud_data_delete_failed, e?.message ?: "")
+                )
+                return
+            }
+
+            // 2. Cloudinary images are removed by the onProductDeleted and
+            //    onUserDeleted Cloud Functions. Those run server-side where the
+            //    API secret is available to sign the destroy requests.
+
+            // 3. Remove the auth account. Only once this succeeds is it correct to
+            //    report success or wipe the local database.
+            val authRes = authRepository.deleteUser()
+            if (authRes.isFailure) {
+                val e = authRes.exceptionOrNull()
+                android.util.Log.e("SettingsViewModel", "Failed to delete auth user", e)
+                _uiState.value = _uiState.value.copy(message = null)
+                onResult(
+                    false,
+                    context.getString(R.string.account_delete_incomplete, e?.message ?: "")
+                )
+                return
+            }
+
+            try {
+                withContext(Dispatchers.IO) {
+                    database.deleteAllUserData(uid)
+                }
+            } catch (e: Exception) {
+                errors.add(context.getString(R.string.account_local_data_failed, e.message ?: ""))
+                android.util.Log.e("SettingsViewModel", "Failed to delete local data", e)
+            }
+
+            val prefsFile = File(context.filesDir.parent, "shared_prefs/${PREFS_PREFIX}$uid.xml")
+            if (prefsFile.exists()) {
+                prefsFile.delete()
+            }
+
+            _uiState.value = SettingsUiState(accountEmail = null)
+            currentPrefs = null
+
+            val message = if (errors.isEmpty()) {
+                context.getString(R.string.account_deleted_success)
+            } else {
+                context.getString(R.string.account_deleted_with_warnings, errors.joinToString(", "))
+            }
+            onResult(true, message)
+
+        } catch (e: Exception) {
+            android.util.Log.e("SettingsViewModel", "Account deletion failed", e)
+            _uiState.value = _uiState.value.copy(message = null)
+            onResult(false, context.getString(R.string.account_delete_failed, e.message ?: ""))
         }
     }
 }

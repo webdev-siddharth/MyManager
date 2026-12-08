@@ -27,9 +27,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Client
 import com.core2studio.mymanager.ui.components.EmptyState
+import com.core2studio.mymanager.ui.components.LoadingIndicator
 import com.core2studio.mymanager.ui.components.MyManagerCard
 import com.core2studio.mymanager.ui.components.MyManagerFAB
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
@@ -47,6 +50,7 @@ fun ClientsScreen(
     onShowAddDialog: () -> Unit = {},
     onDismissAddDialog: () -> Unit = {},
     onAddClient: (name: String, phone: String, email: String, address: String) -> Unit = { _, _, _, _ -> },
+    isLoading: Boolean = false,
     errorMessage: String? = null,
     onDismissError: () -> Unit = {}
 ) {
@@ -65,19 +69,19 @@ fun ClientsScreen(
     Scaffold(
         topBar = {
             com.core2studio.mymanager.ui.components.MyManagerTopBar(
-                title = "Clients",
+                title = stringResource(R.string.clients_title),
                 actions = {
                     IconButton(onClick = { showSearch = !showSearch }) {
                         Icon(
                             imageVector = Icons.Filled.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.clients_search_desc),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     IconButton(onClick = { showArrangeSheet = true }) {
                         Icon(
                             imageVector = Icons.Filled.SwapVert,
-                            contentDescription = "Arrange",
+                            contentDescription = stringResource(R.string.clients_arrange_desc),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -88,7 +92,7 @@ fun ClientsScreen(
             com.core2studio.mymanager.ui.components.MyManagerFAB(
                 onClick = onShowAddDialog,
                 icon = Icons.Filled.Add,
-                text = "New Client"
+                text = stringResource(R.string.clients_new_client)
             )
         },
         snackbarHost = {
@@ -112,20 +116,24 @@ fun ClientsScreen(
                         onSearchQueryChange("")
                         showSearch = false
                     },
-                    placeholder = "Search clients...",
+                    placeholder = stringResource(R.string.clients_search_placeholder),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
 
-            if (arrangedClients.isEmpty()) {
+            if (isLoading && arrangedClients.isEmpty()) {
+                LoadingIndicator(
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (arrangedClients.isEmpty()) {
                 if (searchQuery.isNotBlank()) {
                     com.core2studio.mymanager.ui.components.EmptyState(
-                        message = "No clients found",
+                        message = stringResource(R.string.clients_empty_search),
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
                     com.core2studio.mymanager.ui.components.EmptyState(
-                        message = "No clients yet",
+                        message = stringResource(R.string.clients_empty),
                         modifier = Modifier.fillMaxSize()
                     )
                 }

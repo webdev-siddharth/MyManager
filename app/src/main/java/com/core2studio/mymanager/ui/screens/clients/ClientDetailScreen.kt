@@ -27,8 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Client
 import com.core2studio.mymanager.data.local.entity.Order
 import com.core2studio.mymanager.ui.components.EmptyState
@@ -63,10 +63,12 @@ fun ClientDetailScreen(
     showEditDialog: Boolean = false,
     editClient: Client? = null,
     onDismissEditDialog: () -> Unit = {},
-    onConfirmEdit: (name: String, phone: String, email: String, address: String) -> Unit = { _, _, _, _ -> }
+    onConfirmEdit: (name: String, phone: String, email: String, address: String) -> Unit = { _, _, _, _ -> },
+    errorMessage: String? = null,
+    onDismissError: () -> Unit = {},
+    isDetailLoading: Boolean = false
 ) {
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
-    val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
     LaunchedEffect(invoiceMessage) {
@@ -90,20 +92,25 @@ fun ClientDetailScreen(
     Scaffold(
         topBar = {
             com.core2studio.mymanager.ui.components.MyManagerTopBar(
-                title = client?.name ?: "Client Details",
+                title = client?.name ?: stringResource(R.string.clients_details_title),
                 onBackClick = onBack,
                 actions = {
                     IconButton(onClick = onEditClient) {
                         Icon(
                             imageVector = Icons.Filled.Edit,
-                            contentDescription = "Edit Client",
+                            contentDescription = stringResource(R.string.clients_edit_client),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            com.core2studio.mymanager.ui.components.ErrorSnackbarHost(
+                errorMessage = errorMessage,
+                onDismissError = onDismissError
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         LazyColumn(
@@ -189,15 +196,19 @@ fun ClientDetailScreen(
             item {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Order History",
+                    text = stringResource(R.string.clients_order_history),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
-            if (transactions.isEmpty()) {
+            if (transactions.isEmpty() && isDetailLoading) {
                 item {
-                    com.core2studio.mymanager.ui.components.EmptyState(message = "No orders with this client")
+                    com.core2studio.mymanager.ui.components.LoadingIndicator()
+                }
+            } else if (transactions.isEmpty()) {
+                item {
+                    com.core2studio.mymanager.ui.components.EmptyState(message = stringResource(R.string.clients_no_orders))
                 }
             } else {
                 items(
@@ -218,7 +229,7 @@ fun ClientDetailScreen(
                                 )
                                 if (order.paidAmount < order.amount) {
                                     Text(
-                                        text = "Paid: ${CurrencyUtils.formatCurrency(order.paidAmount, CurrencyUtils.loadCurrencyCode(context))}",
+                                        text = stringResource(R.string.clients_paid_format, CurrencyUtils.formatCurrency(order.paidAmount, CurrencyUtils.loadCurrencyCode(context))),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -253,7 +264,7 @@ fun ClientDetailScreen(
                                         modifier = Modifier.height(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Invoice", style = MaterialTheme.typography.labelMedium)
+                                    Text(stringResource(R.string.clients_invoice), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }

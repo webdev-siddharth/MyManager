@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.components
 
+import android.content.res.Configuration
+import com.core2studio.mymanager.theme.AppTextStyles
+import com.core2studio.mymanager.theme.MyManagerTheme
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,9 +35,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -46,10 +51,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.data.local.entity.OrderItemDraft
 import com.core2studio.mymanager.data.local.entity.Product
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 import coil3.compose.rememberAsyncImagePainter
+import com.core2studio.mymanager.R
+import androidx.compose.ui.res.stringResource
+import java.util.Locale
 
 @Composable
 fun OrderItemRow(
@@ -67,7 +77,7 @@ fun OrderItemRow(
     var isCustomMode by remember(item.productId) { mutableStateOf(item.productId == null) }
 
     var rawPriceText by remember(item.productId) {
-        mutableStateOf(if (item.unitPrice == 0.0) "" else String.format("%.2f", item.unitPrice))
+        mutableStateOf(if (item.unitPrice == 0.0) "" else String.format(Locale.US, "%.2f", item.unitPrice))
     }
 
     Column(
@@ -82,22 +92,19 @@ fun OrderItemRow(
                     isCustomMode = true
                     onProductNameChange(newName)
                 },
-                label = { Text("Product Name") },
-                placeholder = { Text("Type or Select Product") },
+                label = { Text(stringResource(R.string.order_item_product_label)) },
+                placeholder = { Text(stringResource(R.string.order_item_product_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.ArrowDropDown,
-                        contentDescription = "Select product",
-                        modifier = Modifier.size(24.dp).clickable { productExpanded = true }
-                    )
+                    IconButton(onClick = { productExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Filled.ArrowDropDown,
+                            contentDescription = stringResource(R.string.order_item_select_product_desc),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary
-                )
+                colors = appTextFieldColors()
             )
             DropdownMenu(
                 expanded = productExpanded,
@@ -105,7 +112,7 @@ fun OrderItemRow(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 DropdownMenuItem(
-                    text = { Text("Custom Item", color = MaterialTheme.colorScheme.primary) },
+                    text = { Text(stringResource(R.string.order_item_custom_item), color = MaterialTheme.colorScheme.primary) },
                     onClick = {
                         isCustomMode = true
                         onProductChange(null)
@@ -131,7 +138,7 @@ fun OrderItemRow(
                                     Column {
                                         Text(product.name, style = MaterialTheme.typography.bodyMedium)
                                         Text(
-                                            "$currencySymbol${CurrencyUtils.formatCurrency(product.price, CurrencyUtils.loadCurrencyCode(androidx.compose.ui.platform.LocalContext.current))}",
+                                            CurrencyUtils.formatCurrency(product.price, CurrencyUtils.loadCurrencyCode(androidx.compose.ui.platform.LocalContext.current)),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -141,7 +148,7 @@ fun OrderItemRow(
                             onClick = {
                                 isCustomMode = false
                                 onProductChange(product)
-                                rawPriceText = String.format("%.2f", product.price)
+                                rawPriceText = String.format(Locale.US, "%.2f", product.price)
                                 productExpanded = false
                             }
                         )
@@ -158,13 +165,13 @@ fun OrderItemRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Qty",
+                    stringResource(R.string.order_item_qty_label),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "Unit Price ($currencySymbol)",
+                    stringResource(R.string.order_item_unit_price, currencySymbol),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(2f)
@@ -190,12 +197,13 @@ fun OrderItemRow(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .defaultMinSize(minWidth = 48.dp)
                             .clickable { onQuantityChange(item.quantity - 1) },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Filled.Remove,
-                            contentDescription = "Decrease quantity",
+                            contentDescription = stringResource(R.string.order_item_decrease_qty_desc),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -223,12 +231,13 @@ fun OrderItemRow(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .defaultMinSize(minWidth = 48.dp)
                             .clickable { onQuantityChange(item.quantity + 1) },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Filled.Add,
-                            contentDescription = "Increase quantity",
+                            contentDescription = stringResource(R.string.order_item_increase_qty_desc),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -306,7 +315,7 @@ fun OrderItemRow(
                 ) {
                     Icon(
                         Icons.Filled.Delete,
-                        contentDescription = "Remove item",
+                        contentDescription = stringResource(R.string.order_item_remove_desc),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(22.dp)
                     )
@@ -321,13 +330,13 @@ fun OrderItemRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Total:",
+                stringResource(R.string.order_item_total_label),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                "$currencySymbol${String.format("%.2f", item.subtotal)}",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                "$currencySymbol${String.format(Locale.getDefault(), "%.2f", item.subtotal)}",
+                style = AppTextStyles.amountEmphasis,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -341,13 +350,38 @@ fun OrderItemRow(
                 FilterChip(
                     selected = false,
                     onClick = {},
-                    label = { Text("${item.hsnSacType}: ${item.hsnSacCode}", style = MaterialTheme.typography.labelSmall) },
+                    label = { Text(stringResource(R.string.order_item_hsn_label, item.hsnSacType, item.hsnSacCode), style = MaterialTheme.typography.labelSmall) },
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         labelColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 )
             }
+        }
+    }
+}
+
+@Preview(name = "Light", showBackground = true)
+@Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun OrderItemRowPreview() {
+    MyManagerTheme {
+        Box(Modifier.width(360.dp)) {
+            OrderItemRow(
+                item = OrderItemDraft(
+                    productName = "Plain White Tee",
+                    quantity = 2,
+                    unitPrice = 499.0
+                ),
+                index = 0,
+                allProducts = emptyList(),
+                onQuantityChange = {},
+                onPriceChange = {},
+                onProductChange = {},
+                onProductNameChange = {},
+                onRemove = {},
+                currencySymbol = "₹"
+            )
         }
     }
 }

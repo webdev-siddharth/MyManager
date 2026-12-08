@@ -1,11 +1,17 @@
 package com.core2studio.mymanager.ui.screens.auth
 
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.AppPrimaryButton
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,22 +22,20 @@ import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.core2studio.mymanager.ui.components.ButtonLoadingIndicator
 
 @Composable
 fun BusinessInfoSetupScreen(
@@ -39,16 +43,16 @@ fun BusinessInfoSetupScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
+
+    BackHandler {
+        viewModel.skipBusinessInfoSetup()
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -65,14 +69,14 @@ fun BusinessInfoSetupScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Set Up Your Business",
+            text = stringResource(R.string.bizinfo_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold
         )
 
         Text(
-            text = "Tell us about your business to get started",
+            text = stringResource(R.string.bizinfo_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
@@ -82,13 +86,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingBusinessName,
             onValueChange = { viewModel.updatePendingBusinessName(it) },
-            label = { Text("Business Name *") },
+            label = { Text(stringResource(R.string.bizinfo_name_label)) },
             leadingIcon = { Icon(Icons.Filled.Business, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter your business name") }
+            placeholder = { Text(stringResource(R.string.bizinfo_name_placeholder)) }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -96,13 +100,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingBusinessEmail,
             onValueChange = { viewModel.updatePendingBusinessEmail(it) },
-            label = { Text("Business Email *") },
+            label = { Text(stringResource(R.string.bizinfo_email_label)) },
             leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter your business email") }
+            placeholder = { Text(stringResource(R.string.bizinfo_email_placeholder)) }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -110,13 +114,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingBusinessPhone,
             onValueChange = { viewModel.updatePendingBusinessPhone(it) },
-            label = { Text("Business Phone *") },
+            label = { Text(stringResource(R.string.bizinfo_phone_label)) },
             leadingIcon = { Icon(Icons.Filled.Phone, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter your business phone") }
+            placeholder = { Text(stringResource(R.string.bizinfo_phone_placeholder)) }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -124,13 +128,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingBusinessAddress,
             onValueChange = { viewModel.updatePendingBusinessAddress(it) },
-            label = { Text("Business Address *") },
+            label = { Text(stringResource(R.string.bizinfo_address_label)) },
             leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             maxLines = 3,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter your business address") }
+            placeholder = { Text(stringResource(R.string.bizinfo_address_placeholder)) }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -138,13 +142,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingGstin,
             onValueChange = { viewModel.updatePendingGstin(it) },
-            label = { Text("GSTIN (optional)") },
+            label = { Text(stringResource(R.string.bizinfo_gstin_label)) },
             leadingIcon = { Icon(Icons.Filled.CreditCard, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter GSTIN") }
+            placeholder = { Text(stringResource(R.string.bizinfo_gstin_placeholder)) }
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -152,13 +156,13 @@ fun BusinessInfoSetupScreen(
         OutlinedTextField(
             value = state.pendingWebsite,
             onValueChange = { viewModel.updatePendingWebsite(it) },
-            label = { Text("Website (optional)") },
+            label = { Text(stringResource(R.string.bizinfo_website_label)) },
             leadingIcon = { Icon(Icons.Filled.Business, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             colors = textFieldColors,
             shape = RoundedCornerShape(12.dp),
-            placeholder = { Text("Enter your website URL") }
+            placeholder = { Text(stringResource(R.string.bizinfo_website_placeholder)) }
         )
 
         state.error?.let { errorText ->
@@ -174,20 +178,24 @@ fun BusinessInfoSetupScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.bizinfo_continue_button),
             onClick = { viewModel.saveBusinessInfoAndContinue() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
+            modifier = Modifier.fillMaxWidth(),
             enabled = !state.isLoading,
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-            shape = RoundedCornerShape(12.dp)
+            isLoading = state.isLoading
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(
+            onClick = { viewModel.skipBusinessInfoSetup() },
+            enabled = !state.isLoading
         ) {
-            if (state.isLoading) {
-                ButtonLoadingIndicator(modifier = Modifier.size(24.dp))
-            } else {
-                Text("Continue", fontWeight = FontWeight.SemiBold)
-            }
+            Text(
+                text = stringResource(R.string.bizinfo_skip_button),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Spacer(modifier = Modifier.height(48.dp))

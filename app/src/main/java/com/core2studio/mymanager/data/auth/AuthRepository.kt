@@ -33,6 +33,16 @@ class AuthRepository {
 
     val isEmailVerified: Boolean get() = auth.currentUser?.isEmailVerified ?: false
 
+    /** True when the account can be re-authenticated with a password. */
+    val hasPasswordProvider: Boolean
+        get() = auth.currentUser?.providerData
+            ?.any { it.providerId == EmailAuthProvider.PROVIDER_ID } == true
+
+    /** True when Google Sign-In is linked to the account. */
+    val hasGoogleProvider: Boolean
+        get() = auth.currentUser?.providerData
+            ?.any { it.providerId == GoogleAuthProvider.PROVIDER_ID } == true
+
     suspend fun sendEmailVerification(): Result<Unit> = runCatching {
         auth.currentUser?.sendEmailVerification()?.await()
     }.map { }.onFailure { e ->
@@ -86,6 +96,15 @@ class AuthRepository {
         user.reauthenticate(credential).await()
     }.map { }.onFailure { e ->
         Log.d("AuthRepository", "Reauthentication failed: ${e.message}")
+    }
+
+    /** Re-authenticates a Google-only account before sensitive actions such as deletion. */
+    suspend fun reauthenticateWithGoogle(idToken: String): Result<Unit> = runCatching {
+        val user = auth.currentUser ?: throw IllegalStateException("No user signed in")
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        user.reauthenticate(credential).await()
+    }.map { }.onFailure { e ->
+        Log.d("AuthRepository", "Google reauthentication failed: ${e.message}")
     }
 
     suspend fun updatePassword(newPassword: String): Result<Unit> = runCatching {

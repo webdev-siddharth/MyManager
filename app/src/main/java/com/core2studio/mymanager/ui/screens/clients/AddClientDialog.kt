@@ -1,5 +1,8 @@
 package com.core2studio.mymanager.ui.screens.clients
 
+import com.core2studio.mymanager.R
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +13,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
@@ -34,12 +37,7 @@ fun AddClientDialog(
     var nameError by remember { mutableStateOf(false) }
     var phoneError by remember { mutableStateOf(false) }
 
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-        cursorColor = MaterialTheme.colorScheme.primary,
-        focusedLabelColor = MaterialTheme.colorScheme.primary
-    )
+    val textFieldColors = appTextFieldColors()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -48,7 +46,7 @@ fun AddClientDialog(
         tonalElevation = 0.dp,
         title = {
             Text(
-                text = "Add Client",
+                text = stringResource(R.string.clients_add_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -63,12 +61,12 @@ fun AddClientDialog(
                         name = it
                         nameError = false
                     },
-                    label = { Text("Name *") },
+                    label = { Text(stringResource(R.string.clients_name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = nameError,
                     supportingText = if (nameError) {
-                        { Text("Name is required") }
+                        { Text(stringResource(R.string.clients_name_required)) }
                     } else null,
                     colors = textFieldColors
                 )
@@ -78,12 +76,12 @@ fun AddClientDialog(
                         phone = it
                         phoneError = false
                     },
-                    label = { Text("Phone *") },
+                    label = { Text(stringResource(R.string.clients_phone_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = phoneError,
                     supportingText = if (phoneError) {
-                        { Text("Phone is required") }
+                        { Text(stringResource(R.string.clients_phone_required)) }
                     } else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     colors = textFieldColors
@@ -91,7 +89,7 @@ fun AddClientDialog(
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.clients_email_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -100,7 +98,7 @@ fun AddClientDialog(
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text("Address") },
+                    label = { Text(stringResource(R.string.clients_address_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 3,
                     colors = textFieldColors
@@ -127,7 +125,7 @@ fun AddClientDialog(
                     pressedElevation = 0.dp
                 )
             ) {
-                Text("Add")
+                Text(stringResource(R.string.clients_add))
             }
         },
         dismissButton = {
@@ -137,7 +135,7 @@ fun AddClientDialog(
                     contentColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.clients_cancel))
             }
         }
     )

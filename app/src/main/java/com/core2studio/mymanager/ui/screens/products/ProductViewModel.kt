@@ -6,6 +6,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.core2studio.mymanager.MyManagerApplication
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.auth.UserProfileRepository
 import com.core2studio.mymanager.data.firestore.FirestoreProductRepository
@@ -24,8 +26,9 @@ import java.util.UUID
 data class ProductUiState(
     val products: List<Product> = emptyList(),
     val categoryName: String = "",
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val selectedProduct: Product? = null,
+    val isDetailLoading: Boolean = true,
     val errorMessage: String? = null
 )
 
@@ -41,7 +44,8 @@ class ProductViewModel(
     private val authRepository: AuthRepository,
     private val cloudinaryStorage: CloudinaryStorage,
     private val shareGenerator: ProductShareGenerator,
-    private val userProfileRepository: UserProfileRepository
+    private val userProfileRepository: UserProfileRepository,
+    private val context: MyManagerApplication,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProductUiState())
@@ -55,10 +59,13 @@ class ProductViewModel(
     fun loadProducts(categoryId: String) {
         loadProductsJob?.cancel()
         loadProductsJob = viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                products = emptyList(),
+                isLoading = true
+            )
             val category = categoryRepository.getCategoryById(categoryId)
             _uiState.value = _uiState.value.copy(
-                categoryName = category?.name ?: "Products",
-                isLoading = true
+                categoryName = category?.name ?: context.getString(R.string.products_title)
             )
 
             productRepository.getProductsByCategory(categoryId).collect { products ->
@@ -69,8 +76,15 @@ class ProductViewModel(
 
     fun loadProductDetail(productId: String) {
         viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                selectedProduct = null,
+                isDetailLoading = true
+            )
             val product = productRepository.getProductById(productId)
-            _uiState.value = _uiState.value.copy(selectedProduct = product)
+            _uiState.value = _uiState.value.copy(
+                selectedProduct = product,
+                isDetailLoading = false
+            )
         }
     }
 
@@ -98,7 +112,7 @@ class ProductViewModel(
                         publicIds.add(publicId)
                     }
                     .onFailure { e ->
-                        errors.add(e.message ?: "Unknown error")
+                        errors.add(e.message ?: context.getString(R.string.product_unknown_error))
                     }
             }
 
@@ -117,7 +131,7 @@ class ProductViewModel(
                 )
             ).onFailure { e ->
                 Log.e(TAG, "Failed to add product", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to save product: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_save_failed, e.message ?: ""))
             }
         }
     }
@@ -146,7 +160,7 @@ class ProductViewModel(
                 )
                 firestoreProductRepository.updateProduct(uid, updated).onFailure { e ->
                     Log.e(TAG, "Failed to add images", e)
-                    _uiState.value = _uiState.value.copy(errorMessage = "Failed to update product: ${e.message}")
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_update_failed, e.message ?: ""))
                 }
             }
         }
@@ -166,7 +180,7 @@ class ProductViewModel(
             )
             firestoreProductRepository.updateProduct(uid, updated).onFailure { e ->
                 Log.e(TAG, "Failed to remove image", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update product: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_update_failed, e.message ?: ""))
             }
         }
     }
@@ -176,7 +190,7 @@ class ProductViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreProductRepository.deleteProduct(uid, product).onFailure { e ->
                 Log.e(TAG, "Failed to delete product", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to delete product: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_delete_failed, e.message ?: ""))
             }
         }
     }
@@ -197,7 +211,7 @@ class ProductViewModel(
             val uid = authRepository.userId ?: return@launch
             firestoreProductRepository.updateProduct(uid, product).onFailure { e ->
                 Log.e(TAG, "Failed to update product", e)
-                _uiState.value = _uiState.value.copy(errorMessage = "Failed to update product: ${e.message}")
+                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_update_failed, e.message ?: ""))
             }
         }
     }

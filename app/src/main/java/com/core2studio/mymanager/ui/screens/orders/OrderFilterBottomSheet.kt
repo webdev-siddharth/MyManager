@@ -1,5 +1,6 @@
 package com.core2studio.mymanager.ui.screens.orders
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -35,25 +37,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-enum class DateOption(val label: String) {
-    ALL_TIME("All Time"),
-    TODAY("Today"),
-    THIS_WEEK("This Week"),
-    THIS_MONTH("This Month"),
-    THIS_YEAR("This Year"),
-    CUSTOM("Custom Range")
+enum class DateOption(@StringRes val labelRes: Int) {
+    ALL_TIME(R.string.orders_filter_all_time),
+    TODAY(R.string.orders_filter_today),
+    THIS_WEEK(R.string.orders_filter_this_week),
+    THIS_MONTH(R.string.orders_filter_this_month),
+    THIS_YEAR(R.string.orders_filter_this_year),
+    CUSTOM(R.string.orders_filter_custom_range)
 }
 
-enum class PriceSort(val label: String) {
-    NONE("No Sort"),
-    LOW_TO_HIGH("Low to High"),
-    HIGH_TO_LOW("High to Low")
+enum class PriceSort(@StringRes val labelRes: Int) {
+    NONE(R.string.orders_filter_no_sort),
+    LOW_TO_HIGH(R.string.orders_filter_low_to_high),
+    HIGH_TO_LOW(R.string.orders_filter_high_to_low)
 }
 
 data class OrderFilterState(
@@ -96,11 +100,12 @@ fun OrderFilterBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp)
         ) {
             Text(
-                text = "Filter Orders",
+                text = stringResource(R.string.orders_filter_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -108,7 +113,7 @@ fun OrderFilterBottomSheet(
 
             // Status Section
             Text(
-                text = "Status",
+                text = stringResource(R.string.orders_filter_status),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -142,7 +147,7 @@ fun OrderFilterBottomSheet(
 
             // Date Section
             Text(
-                text = "Date",
+                text = stringResource(R.string.orders_filter_date),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -161,7 +166,7 @@ fun OrderFilterBottomSheet(
                                 tempCustomEndDate = null
                             }
                         },
-                        label = { Text(text = option.label) },
+                        label = { Text(text = stringResource(option.labelRes)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -186,7 +191,7 @@ fun OrderFilterBottomSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Start Date",
+                                text = stringResource(R.string.orders_filter_start_date),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 4.dp)
@@ -202,14 +207,14 @@ fun OrderFilterBottomSheet(
                                     text = if (tempCustomStartDate != null) {
                                         dateFormatter.format(Date(tempCustomStartDate!!))
                                     } else {
-                                        "Select"
+                                        stringResource(R.string.orders_filter_select)
                                     }
                                 )
                             }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "End Date",
+                                text = stringResource(R.string.orders_filter_end_date),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 4.dp)
@@ -225,7 +230,7 @@ fun OrderFilterBottomSheet(
                                     text = if (tempCustomEndDate != null) {
                                         dateFormatter.format(Date(tempCustomEndDate!!))
                                     } else {
-                                        "Select"
+                                        stringResource(R.string.orders_filter_select)
                                     }
                                 )
                             }
@@ -238,7 +243,7 @@ fun OrderFilterBottomSheet(
 
             // Price Section
             Text(
-                text = "Price",
+                text = stringResource(R.string.orders_filter_price),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 8.dp)
@@ -260,7 +265,7 @@ fun OrderFilterBottomSheet(
                         )
                     )
                     Text(
-                        text = option.label,
+                        text = stringResource(option.labelRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 4.dp)
@@ -289,7 +294,7 @@ fun OrderFilterBottomSheet(
                         contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Text(text = "Reset")
+                    Text(text = stringResource(R.string.orders_filter_reset))
                 }
                 Button(
                     onClick = {
@@ -310,7 +315,7 @@ fun OrderFilterBottomSheet(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text(text = "Apply")
+                    Text(text = stringResource(R.string.orders_filter_apply))
                 }
             }
 
@@ -332,12 +337,12 @@ fun OrderFilterBottomSheet(
                         showStartDatePicker = false
                     }
                 ) {
-                    Text("OK", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.orders_filter_ok), color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showStartDatePicker = false }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.orders_filter_cancel), color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         ) {
@@ -358,12 +363,12 @@ fun OrderFilterBottomSheet(
                         showEndDatePicker = false
                     }
                 ) {
-                    Text("OK", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.orders_filter_ok), color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEndDatePicker = false }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.orders_filter_cancel), color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         ) {

@@ -1,4 +1,11 @@
-package com.core2studio.mymanager.ui.screens.orders
+package com.core2studio.mymanager.ui.screens.orders
+
+import androidx.compose.foundation.layout.imePadding
+
+import com.core2studio.mymanager.theme.AppTextStyles
+
+import com.core2studio.mymanager.ui.components.dashedBorder
+import com.core2studio.mymanager.ui.components.appTextFieldColors
 
 import android.app.AlertDialog
 import androidx.compose.foundation.BorderStroke
@@ -51,16 +58,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Client
 import com.core2studio.mymanager.data.local.entity.Product
 import com.core2studio.mymanager.data.utils.CurrencyUtils
@@ -121,7 +124,7 @@ fun CreateOrderScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             MyManagerTopBar(
-                title = if (draftId != null) "Edit Order" else "New Order",
+                title = if (draftId != null) stringResource(R.string.create_order_edit_title) else stringResource(R.string.create_order_new_title),
                 onBackClick = {
                     if (uiState.isDraftDirty) {
                         showDiscardDialog = true
@@ -145,14 +148,15 @@ fun CreateOrderScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp)
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Section 1: Client
             SectionCard(
-                title = "Client",
+                title = stringResource(R.string.create_order_client_section),
                 icon = Icons.Filled.People,
-                subtitle = "Select a client for this order"
+                subtitle = stringResource(R.string.create_order_client_subtitle)
             ) {
                 ClientPickerField(
                     clients = clients,
@@ -165,9 +169,9 @@ fun CreateOrderScreen(
 
             // Section 2: Order Items
             SectionCard(
-                title = "Order Items",
+                title = stringResource(R.string.create_order_items_section),
                 icon = Icons.Filled.ShoppingBag,
-                subtitle = "Add products or services to this order"
+                subtitle = stringResource(R.string.create_order_items_subtitle)
             ) {
                 OrderItemsSection(
                     items = uiState.items,
@@ -181,9 +185,9 @@ fun CreateOrderScreen(
 
             // Section 3: Pricing Summary
             SectionCard(
-                title = "Pricing",
+                title = stringResource(R.string.create_order_pricing_section),
                 icon = Icons.Filled.Calculate,
-                subtitle = "Order summary and tax calculation"
+                subtitle = stringResource(R.string.create_order_pricing_subtitle)
             ) {
                 PricingSummaryCard(
                     subtotal = uiState.subtotal,
@@ -208,9 +212,9 @@ fun CreateOrderScreen(
 
             // Section 4: Payment
             SectionCard(
-                title = "Payment",
+                title = stringResource(R.string.create_order_payment_section),
                 icon = Icons.Filled.Wallet,
-                subtitle = "Record payment details for this order"
+                subtitle = stringResource(R.string.create_order_payment_subtitle)
             ) {
                 PaymentSection(
                     status = uiState.status,
@@ -229,29 +233,25 @@ fun CreateOrderScreen(
             // Section 5: Additional (collapsible)
             var additionalExpanded by remember { mutableStateOf(false) }
             SectionCard(
-                title = "Additional Details",
-                subtitle = "Add any extra information for this order",
+                title = stringResource(R.string.create_order_additional_section),
+                subtitle = stringResource(R.string.create_order_additional_subtitle),
                 isCollapsible = true,
                 isExpanded = additionalExpanded,
                 onToggle = { additionalExpanded = !additionalExpanded }
             ) {
                 // Notes
-                Text("Notes", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                Text("Add a note for this order (optional)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.create_order_notes_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.create_order_notes_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = uiState.notes,
                     onValueChange = viewModel::setNotes,
-                    placeholder = { Text("Write a note...") },
+                    placeholder = { Text(stringResource(R.string.create_order_notes_placeholder)) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
                     maxLines = 6,
-                    supportingText = { Text("${uiState.notes.length}/300") },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        cursorColor = MaterialTheme.colorScheme.primary
-                    )
+                    supportingText = { Text(stringResource(R.string.create_order_notes_counter, uiState.notes.length)) },
+                    colors = appTextFieldColors()
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -259,8 +259,8 @@ fun CreateOrderScreen(
                 Spacer(Modifier.height(16.dp))
 
                 // Custom Fields
-                Text("Custom Fields", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                Text("Add custom information fields (optional)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.create_order_custom_fields_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.create_order_custom_fields_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
 
                 val entriesList = uiState.customFields.entries.toList()
@@ -288,33 +288,25 @@ fun CreateOrderScreen(
                                         }
                                         viewModel.setCustomFields(newMap)
                                     },
-                                    placeholder = { Text("Field Label") },
+                                    placeholder = { Text(stringResource(R.string.create_order_field_label)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                        cursorColor = MaterialTheme.colorScheme.primary
-                                    )
+                                    colors = appTextFieldColors()
                                 )
                                 OutlinedTextField(
                                     value = v,
                                     onValueChange = { newValue ->
                                         viewModel.setCustomFields(uiState.customFields + (k to newValue))
                                     },
-                                    placeholder = { Text("Value") },
+                                    placeholder = { Text(stringResource(R.string.create_order_field_value)) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                        cursorColor = MaterialTheme.colorScheme.primary
-                                    )
+                                    colors = appTextFieldColors()
                                 )
                                 IconButton(onClick = {
                                     viewModel.setCustomFields(uiState.customFields - k)
                                 }) {
-                                    Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.create_order_remove_field_desc), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -337,7 +329,7 @@ fun CreateOrderScreen(
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(4.dp))
-                    Text("Add Custom Field", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.create_order_add_custom_field), color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -358,20 +350,20 @@ fun CreateOrderScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Discard Changes?") },
-            text = { Text("You have unsaved changes. Are you sure you want to discard them?") },
+            title = { Text(stringResource(R.string.create_order_discard_title)) },
+            text = { Text(stringResource(R.string.create_order_discard_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.discardDraft()
                     showDiscardDialog = false
                     onBack()
                 }) {
-                    Text("Discard", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.create_order_discard), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDiscardDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.create_order_cancel))
                 }
             }
         )
@@ -396,7 +388,7 @@ fun BottomActionBar(
         ) {
             // Payable amount
             Column {
-                Text("Payable", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.create_order_payable), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("$currencySymbol${uiState.roundedGrandTotal}", style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold))
             }
 
@@ -415,7 +407,7 @@ fun BottomActionBar(
                     if (uiState.isLoading) {
                         ButtonLoadingIndicator(modifier = Modifier.size(20.dp))
                     } else {
-                        Text("Place Order", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.create_order_place_order), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -436,7 +428,7 @@ fun AddClientDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add New Client") },
+        title = { Text(stringResource(R.string.create_order_add_client_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -444,30 +436,30 @@ fun AddClientDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; nameError = false },
-                    label = { Text("Name*") },
+                    label = { Text(stringResource(R.string.create_order_name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = nameError,
-                    supportingText = if (nameError) { { Text("Name is required") } } else null
+                    supportingText = if (nameError) { { Text(stringResource(R.string.create_order_name_required)) } } else null
                 )
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("Phone") },
+                    label = { Text(stringResource(R.string.create_order_phone_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.create_order_email_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text("Address") },
+                    label = { Text(stringResource(R.string.create_order_address_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 3
                 )
@@ -481,34 +473,14 @@ fun AddClientDialog(
                     nameError = true
                 }
             }) {
-                Text("Add Client")
+                Text(stringResource(R.string.create_order_add_client))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.create_order_cancel))
             }
         }
     )
 }
 
-// Dashed border modifier
-fun Modifier.dashedBorder(
-    color: Color,
-    cornerRadius: androidx.compose.ui.unit.Dp = 12.dp,
-    strokeWidth: androidx.compose.ui.unit.Dp = 1.dp,
-    dashLength: Float = 10f,
-    gapLength: Float = 10f
-): Modifier = this.drawBehind {
-    val stroke = Stroke(
-        width = strokeWidth.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashLength, gapLength))
-    )
-    drawRoundRect(
-        color = color,
-        topLeft = Offset(strokeWidth.toPx() / 2, strokeWidth.toPx() / 2),
-        size = Size(size.width - strokeWidth.toPx(), size.height - strokeWidth.toPx()),
-        cornerRadius = CornerRadius(cornerRadius.toPx(), cornerRadius.toPx()),
-        style = stroke
-    )
-}

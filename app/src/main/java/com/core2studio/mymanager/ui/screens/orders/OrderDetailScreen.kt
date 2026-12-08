@@ -1,5 +1,9 @@
 package com.core2studio.mymanager.ui.screens.orders
 
+import com.core2studio.mymanager.theme.HeartwoodAlpha
+
+import com.core2studio.mymanager.ui.components.appTextFieldColors
+
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -41,7 +46,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,10 +60,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.core2studio.mymanager.R
 import com.core2studio.mymanager.data.local.entity.Order
 import com.core2studio.mymanager.data.utils.CurrencyUtils
 import com.core2studio.mymanager.ui.components.MyManagerTopBar
@@ -79,7 +85,10 @@ fun OrderDetailScreen(
     invoiceUri: android.net.Uri? = null,
     invoiceMessage: String? = null,
     onClearUri: () -> Unit = {},
-    onClearMessage: () -> Unit = {}
+    onClearMessage: () -> Unit = {},
+    errorMessage: String? = null,
+    onDismissError: () -> Unit = {},
+    isLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
@@ -111,21 +120,21 @@ fun OrderDetailScreen(
     Scaffold(
         topBar = {
             MyManagerTopBar(
-                title = "Order Details",
+                title = stringResource(R.string.order_detail_title),
                 onBackClick = onBack,
                 actions = {
                     if (order != null) {
                         IconButton(onClick = { showStatusDialog = true }) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit Status",
+                                contentDescription = stringResource(R.string.order_detail_edit_status_desc),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         IconButton(onClick = { onGenerateInvoice(order) }) {
                             Icon(
                                 imageVector = Icons.Filled.Download,
-                                contentDescription = "Download Invoice",
+                                contentDescription = stringResource(R.string.order_detail_download_invoice_desc),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -133,9 +142,24 @@ fun OrderDetailScreen(
                 }
             )
         },
+        snackbarHost = {
+            com.core2studio.mymanager.ui.components.ErrorSnackbarHost(
+                errorMessage = errorMessage,
+                onDismissError = onDismissError
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        if (order == null) {
+        if (order == null && isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                com.core2studio.mymanager.ui.components.LoadingIndicator()
+            }
+        } else if (order == null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -143,7 +167,7 @@ fun OrderDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Order not found",
+                    text = stringResource(R.string.order_detail_not_found),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -153,6 +177,7 @@ fun OrderDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -238,14 +263,14 @@ fun OrderDetailScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Payment Summary",
+                                text = stringResource(R.string.order_detail_payment_summary),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -253,7 +278,7 @@ fun OrderDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Total Amount",
+                                text = stringResource(R.string.order_detail_total_amount),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -271,7 +296,7 @@ fun OrderDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Paid",
+                                text = stringResource(R.string.order_detail_paid_label),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -284,14 +309,14 @@ fun OrderDetailScreen(
                         }
 
                         if (order.paidAmount < order.amount) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Remaining",
+                                    text = stringResource(R.string.order_detail_remaining),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -305,14 +330,14 @@ fun OrderDetailScreen(
                         }
 
                         if (order.paymentMethod.isNotBlank()) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Payment Method",
+                                    text = stringResource(R.string.order_detail_payment_method),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -326,14 +351,14 @@ fun OrderDetailScreen(
                         }
 
                         if (order.lastPaymentDate > 0L) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Last Payment",
+                                    text = stringResource(R.string.order_detail_last_payment),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -373,14 +398,14 @@ fun OrderDetailScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "Order Items",
+                                    text = stringResource(R.string.order_detail_items_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
 
                             val orderItems = remember(order.customFields) {
                                 try {
@@ -413,14 +438,14 @@ fun OrderDetailScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "Product",
+                                        text = stringResource(R.string.order_detail_col_product),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Text(
-                                        text = "Qty",
+                                        text = stringResource(R.string.order_detail_col_qty),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -428,7 +453,7 @@ fun OrderDetailScreen(
                                         textAlign = androidx.compose.ui.text.style.TextAlign.End
                                     )
                                     Text(
-                                        text = "Price",
+                                        text = stringResource(R.string.order_detail_col_price),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -437,7 +462,7 @@ fun OrderDetailScreen(
                                     )
                                 }
 
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.SubtleBorder))
 
                                 items.forEach { (name, qty, price) ->
                                     Row(
@@ -467,7 +492,7 @@ fun OrderDetailScreen(
                                     }
                                 }
 
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.SubtleBorder))
 
                                 val total = items.sumOf { it.second * it.third }
                                 Row(
@@ -475,7 +500,7 @@ fun OrderDetailScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Total",
+                                        text = stringResource(R.string.order_detail_total_label),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
@@ -510,7 +535,7 @@ fun OrderDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Notes",
+                                text = stringResource(R.string.order_detail_notes_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -528,12 +553,12 @@ fun OrderDetailScreen(
                 if (order.customFields.isNotBlank() && order.customFields != "{}") {
                     val customFields = try {
                         val json = org.json.JSONObject(order.customFields)
-                        val discountValue = json.opt("discountValue")?.toString()?.toDoubleOrNull() ?: 0.0
-                        val internalKeys = setOf("cartItems", "gstRate", "gstType", "gstPricingMode")
-                        val discountKeys = setOf("discountType", "discountValue")
+                        val internalKeys = setOf(
+                            "cartItems", "gstRate", "gstType", "gstPricingMode",
+                            "discountType", "discountValue"
+                        )
                         json.keys().asSequence()
                             .filter { it !in internalKeys }
-                            .filter { it !in discountKeys || discountValue > 0.0 }
                             .map { key -> key to json.getString(key) }
                             .filter { it.second.isNotBlank() }
                             .toMap()
@@ -555,13 +580,13 @@ fun OrderDetailScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Text(
-                                    text = "Additional Details",
+                                    text = stringResource(R.string.order_detail_additional_details),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
 
                                 customFields.forEach { (key, value) ->
                                     Row(
@@ -570,7 +595,11 @@ fun OrderDetailScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = key.replaceFirstChar { it.uppercase() },
+                                            text = key
+                                                .replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), " ")
+                                                .replace('_', ' ')
+                                                .trim()
+                                                .replaceFirstChar { it.uppercase() },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -602,12 +631,12 @@ fun OrderDetailScreen(
                     datePickerState.selectedDateMillis?.let { paymentDate = it }
                     showDatePicker = false
                 }) {
-                    Text("OK", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.order_detail_ok), color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.order_detail_cancel), color = MaterialTheme.colorScheme.primary)
                 }
             }
         ) {
@@ -630,7 +659,7 @@ fun OrderDetailScreen(
             shape = RoundedCornerShape(12.dp),
             title = {
                 Text(
-                    text = "Update Status",
+                    text = stringResource(R.string.order_detail_update_status),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -640,7 +669,7 @@ fun OrderDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Current status: ${order.status}",
+                        text = stringResource(R.string.order_detail_current_status, order.status),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -648,12 +677,7 @@ fun OrderDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf("PENDING", "PARTIAL", "COMPLETED").forEach { status ->
-                            val chipColor = when (status) {
-                                "PENDING" -> com.core2studio.mymanager.theme.StatusPending
-                                "PARTIAL" -> com.core2studio.mymanager.theme.StatusPartial
-                                "COMPLETED" -> com.core2studio.mymanager.theme.StatusCompleted
-                                else -> MaterialTheme.colorScheme.primary
-                            }
+                            val chipColor = com.core2studio.mymanager.theme.statusColor(status)
                             FilterChip(
                                 selected = selectedStatus == status,
                                 onClick = {
@@ -666,7 +690,7 @@ fun OrderDetailScreen(
                                 label = { Text(status) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = chipColor,
-                                    selectedLabelColor = Color.White,
+                                    selectedLabelColor = com.core2studio.mymanager.theme.statusContentColor(chipColor),
                                     containerColor = MaterialTheme.colorScheme.surface,
                                     labelColor = MaterialTheme.colorScheme.onSurface
                                 ),
@@ -681,14 +705,14 @@ fun OrderDetailScreen(
                     }
 
                     if (selectedStatus == "PARTIAL") {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = HeartwoodAlpha.Hairline))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Already Paid",
+                                text = stringResource(R.string.order_detail_already_paid),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -704,7 +728,7 @@ fun OrderDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Remaining",
+                                text = stringResource(R.string.order_detail_remaining),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -719,23 +743,18 @@ fun OrderDetailScreen(
                         OutlinedTextField(
                             value = paymentAmount,
                             onValueChange = { paymentAmount = it },
-                            label = { Text("Payment Amount") },
+                            label = { Text(stringResource(R.string.order_detail_payment_amount)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             prefix = { Text(CurrencyUtils.getCurrencySymbol(currencyCode)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             isError = paymentAmount.isNotBlank() && (enteredAmount <= 0 || enteredAmount > remainingBalance),
                             supportingText = if (paymentAmount.isNotBlank() && enteredAmount <= 0) {
-                                { Text("Enter a valid amount") }
+                                { Text(stringResource(R.string.order_detail_invalid_amount)) }
                             } else if (paymentAmount.isNotBlank() && enteredAmount > remainingBalance) {
-                                { Text("Amount exceeds remaining balance") }
+                                { Text(stringResource(R.string.order_detail_amount_exceeds)) }
                             } else null,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                cursorColor = MaterialTheme.colorScheme.primary,
-                                focusedLabelColor = MaterialTheme.colorScheme.primary
-                            )
+                            colors = appTextFieldColors()
                         )
 
                         OutlinedButton(
@@ -751,7 +770,7 @@ fun OrderDetailScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Payment Date: ${dateFormatter.format(Date(paymentDate))}")
+                            Text(stringResource(R.string.order_detail_payment_date, dateFormatter.format(Date(paymentDate))))
                         }
                     }
                 }
@@ -792,7 +811,7 @@ fun OrderDetailScreen(
                         pressedElevation = 0.dp
                     )
                 ) {
-                    Text("Save")
+                    Text(stringResource(R.string.order_detail_save))
                 }
             },
             dismissButton = {
@@ -807,7 +826,7 @@ fun OrderDetailScreen(
                         contentColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.order_detail_cancel))
                 }
             }
         )
