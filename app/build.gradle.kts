@@ -104,8 +104,11 @@ ksp {
 // signReleaseBundle with a misleading "keystore password was incorrect" error.
 tasks.configureEach {
     if (name.startsWith("sign") && name.contains("Release")) {
+        // Copy to a local so the action does not capture the script object,
+        // which the configuration cache cannot serialize.
+        val password = keystorePassword
         doFirst {
-            require(keystorePassword.isNotEmpty()) {
+            require(password.isNotEmpty()) {
                 "KEYSTORE_PASSWORD environment variable must be set to build a signed release. " +
                     "Example: KEYSTORE_PASSWORD=*** gradlew assembleRelease"
             }
@@ -129,8 +132,11 @@ androidComponents {
 // so we never ship an APK that leaves Cloudinary assets behind on deletion.
 tasks.configureEach {
     if (name == "assembleRelease" || name == "bundleRelease" || name == "installRelease") {
+        // Copy to a local so the action does not capture the script object,
+        // which the configuration cache cannot serialize.
+        val workerUrl = cleanupWorkerUrl
         doFirst {
-            check(cleanupWorkerUrl.isNotBlank()) {
+            check(workerUrl.isNotBlank()) {
                 "CLEANUP_WORKER_URL must be set in local.properties to build a release."
             }
         }
