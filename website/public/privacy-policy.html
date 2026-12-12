@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Privacy Policy - MyManager</title>
+    <meta name="claude:search" content="Privacy policy page for MyManager, a business management Android app for small businesses and freelancers. Explains what data is collected, how it is used and shared, account deletion and user rights. Clean green document layout with tables, similar to a standard app privacy policy.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #E9DCC0;
+            --bg-grad: radial-gradient(1200px 500px at 50% -150px, #F6EAD2 0%, rgba(233,220,192,0) 70%);
+            --surface: #FBF7EE;
+            --text: #241A0F;
+            --muted: #6B5A3E;
+            --primary: #A85D18;
+            --primary-2: #C97A2E;
+            --primary-dark: #7C430F;
+            --tint: #F2E0C4;
+            --tint-2: #F5EFE1;
+            --border: #DDCDA8;
+            --sec: #4F7A5C;
+            --sec-container: #DCE7DE;
+            --sec-text: #2F4D3A;
+            --warn-bg: #FCECE9;
+            --warn: #E74C3C;
+            --warn-text: #7A1F14;
+            --link: #A85D18;
+            --shadow: 0 1px 2px rgba(36,26,15,.06), 0 12px 40px rgba(36,26,15,.12);
+            --contact-from: #A85D18;
+            --contact-to: #7C430F;
+            --contact-link: #F0D4A8;
+            --accent-end: #E0B070;
+            --outline-shadow: rgba(124,67,15,.28);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                color-scheme: dark;
+                --bg: #170F0A;
+                --bg-grad: radial-gradient(1200px 500px at 50% -150px, #2E1D10 0%, rgba(23,15,10,0) 70%);
+                --surface: #211611;
+                --text: #EDE6DC;
+                --muted: #9C8B7A;
+                --primary: #D98A33;
+                --primary-2: #D98A33;
+                --primary-dark: #F0D4A8;
+                --tint: #2E211A;
+                --tint-2: #271C15;
+                --border: #34241C;
+                --sec: #7FA383;
+                --sec-container: #37473D;
+                --sec-text: #CFE0D1;
+                --warn-bg: #2E1814;
+                --warn: #FF6B5B;
+                --warn-text: #FFB4AA;
+                --link: #E8A04E;
+                --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 40px rgba(0,0,0,.45);
+                --contact-from: #6B4421;
+                --contact-to: #3A2412;
+                --contact-link: #F0D4A8;
+                --accent-end: #F0D4A8;
+                --outline-shadow: rgba(0,0,0,.45);
+            }
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #170F0A;
+            --bg-grad: radial-gradient(1200px 500px at 50% -150px, #2E1D10 0%, rgba(23,15,10,0) 70%);
+            --surface: #211611;
+            --text: #EDE6DC;
+            --muted: #9C8B7A;
+            --primary: #D98A33;
+            --primary-2: #D98A33;
+            --primary-dark: #F0D4A8;
+            --tint: #2E211A;
+            --tint-2: #271C15;
+            --border: #34241C;
+            --sec: #7FA383;
+            --sec-container: #37473D;
+            --sec-text: #CFE0D1;
+            --warn-bg: #2E1814;
+            --warn: #FF6B5B;
+            --warn-text: #FFB4AA;
+            --link: #E8A04E;
+            --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 40px rgba(0,0,0,.45);
+            --contact-from: #6B4421;
+            --contact-to: #3A2412;
+            --contact-link: #F0D4A8;
+            --accent-end: #F0D4A8;
+            --outline-shadow: rgba(0,0,0,.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text);
+            background: var(--bg) var(--bg-grad) no-repeat;
+            padding: 3rem 1.25rem 4rem;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            position: relative;
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 4rem 3.5rem 3.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-dark), var(--primary-2), var(--accent-end));
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.9rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 0.6rem;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-bottom: 1.25rem;
+        }
+        .last-updated {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.875rem;
+            margin: 0 auto 3rem;
+            padding: 0.4rem 1rem;
+            width: fit-content;
+            background: var(--tint);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            line-height: 1.3;
+            margin: 3rem 0 1.1rem;
+            padding: 0 0 0.7rem 1rem;
+            border-bottom: 1px solid var(--border);
+            border-left: 4px solid var(--primary-2);
+            border-bottom-left-radius: 0;
+            position: relative;
+        }
+        h2::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: -1px;
+            width: 72px; height: 2px;
+            background: var(--primary-2);
+        }
+        h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 1.75rem 0 0.6rem;
+        }
+        p { margin-bottom: 1rem; max-width: 72ch; }
+        table p, .contact-box p { max-width: none; }
+        a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .15s; }
+        a:hover { color: var(--primary-dark); text-decoration-thickness: 2px; }
+        a:focus-visible { outline: 3px solid var(--primary-2); outline-offset: 3px; border-radius: 4px; }
+        strong { font-weight: 600; color: var(--primary-dark); }
+        .highlight-box strong { color: inherit; }
+
+        ul { margin: 1rem 0 1.25rem; padding-left: 0; list-style: none; }
+        li {
+            position: relative;
+            margin-bottom: 0.65rem;
+            padding-left: 1.6rem;
+            max-width: 76ch;
+        }
+        li::before {
+            content: "";
+            position: absolute;
+            left: 0.2rem; top: 0.72em;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--primary-2);
+            box-shadow: 0 0 0 3px var(--tint);
+        }
+
+        .highlight-box {
+            background: var(--sec-container);
+            color: var(--sec-text);
+            border: 1px solid color-mix(in srgb, var(--sec) 35%, transparent);
+            border-left: 5px solid var(--sec);
+            padding: 1.1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px 12px 12px 4px;
+        }
+        .warning-box {
+            background: var(--warn-bg);
+            border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+            border-left: 5px solid var(--warn);
+            color: var(--warn-text);
+            font-weight: 500;
+            padding: 1.1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px 12px 12px 4px;
+        }
+
+        .data-table {
+            display: block;
+            overflow-x: auto;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.93rem;
+            line-height: 1.55;
+        }
+        .data-table thead, .data-table tbody { display: table; width: 100%; min-width: 640px; }
+        .data-table th, .data-table td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table th + th, .data-table td + td { border-left: 1px solid var(--border); }
+        .data-table th {
+            background: var(--tint);
+            color: var(--primary-dark);
+            font-weight: 600;
+            font-size: 0.85rem;
+            position: sticky;
+            top: 0;
+        }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .data-table tbody tr:nth-child(even) { background: var(--tint-2); }
+        .data-table tbody tr { transition: background .15s; }
+        .data-table tbody tr:hover { background: var(--tint); }
+        .data-table td:first-child { font-weight: 600; color: var(--primary-dark); }
+
+        .contact-box {
+            background: linear-gradient(135deg, var(--contact-from), var(--contact-to));
+            color: #FFFFFF;
+            padding: 2.5rem 2rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 3.5rem;
+            box-shadow: 0 10px 30px var(--outline-shadow);
+        }
+        .contact-box h2 { color: #fff; border: 0; padding: 0; margin: 0 0 0.75rem; }
+        .contact-box h2::after { display: none; }
+        .contact-box a { color: var(--contact-link); text-decoration: underline; font-weight: 600; }
+        .contact-box a:hover { color: #fff; }
+        .contact-box p { margin-left: auto; margin-right: auto; opacity: .95; }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 1rem 0.75rem 2.5rem; }
+            .container { padding: 2.5rem 1.35rem 2rem; border-radius: 16px; }
+            h1 { font-size: 2.1rem; }
+            h2 { font-size: 1.25rem; }
+            .contact-box { padding: 2rem 1.25rem; }
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .container { box-shadow: none; border: 0; padding: 0; }
+            .container::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Privacy Policy</h1>
+    <p class="subtitle">MyManager — Business Management App</p>
+    <p class="last-updated">Last Updated: December 2026</p>
+
+    <h2>1. Overview</h2>
+    <p>MyManager ("we", "our", "the app") is a business management application for small businesses and freelancers. This Privacy Policy explains what data we collect, how we use it, and your rights regarding your information.</p>
+    <p>This policy applies to the MyManager Android app and this page. It does not apply to third-party apps or services you choose to share data with (for example, when you share a PDF through email or WhatsApp).</p>
+    <p>By using MyManager, you agree to the collection and use of information in accordance with this policy.</p>
+
+    <h2>2. Information We Collect</h2>
+    <p>We collect the following categories of data to provide the app's core functionality:</p>
+
+    <table class="data-table">
+        <thead>
+        <tr><th>Data Category</th><th>Examples</th><th>Source</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Account Information</td>
+            <td>Email address, display name, and Firebase user ID. For Google Sign-In, your Google account name and email.</td>
+            <td>Firebase Authentication (sign-up/sign-in) and Google Sign-In</td>
+            <td>Create and secure your account, enable login, verify email, and reset passwords.</td>
+        </tr>
+        <tr>
+            <td>Authentication Data</td>
+            <td>Password (for email/password accounts) and sign-in metadata. Passwords are handled by Firebase Authentication and are never stored by the app.</td>
+            <td>Firebase Authentication</td>
+            <td>Secure authentication and account recovery.</td>
+        </tr>
+        <tr>
+            <td>Business Profile</td>
+            <td>Business name, email, phone, address, GSTIN, website, logo URL, and GST settings (enabled, pricing mode, rate, and type).</td>
+            <td>User input (Business Setup, Settings)</td>
+            <td>Generate invoices, business cards, PDFs; calculate GST; identify your business.</td>
+        </tr>
+        <tr>
+            <td>Client Data</td>
+            <td>Client name, phone, email, address, and their order history.</td>
+            <td>User input</td>
+            <td>Client management, order history, invoice generation.</td>
+        </tr>
+        <tr>
+            <td>Product Catalog</td>
+            <td>Categories, product names, descriptions, prices, images, and HSN/SAC codes.</td>
+            <td>User input</td>
+            <td>Product management, catalog sharing, order creation.</td>
+        </tr>
+        <tr>
+            <td>Orders &amp; Transactions</td>
+            <td>Line items, quantities, prices, discounts, GST, totals, paid amount, status, payment method, reference number, notes, custom fields, and dates.</td>
+            <td>User input</td>
+            <td>Order tracking, revenue analytics, invoice generation.</td>
+        </tr>
+        <tr>
+            <td>Shopping Cart</td>
+            <td>Cart items, quantities, prices, and product images.</td>
+            <td>User actions</td>
+            <td>Checkout flow and cart summary PDFs.</td>
+        </tr>
+        <tr>
+            <td>Images</td>
+            <td>Product photos (chosen from your device's photo library) and your business logo (photo library or camera).</td>
+            <td>User upload</td>
+            <td>Visual product catalog, branded documents, and invoice header.</td>
+        </tr>
+        <tr>
+            <td>Drafts (device only)</td>
+            <td>In-progress orders, client selection, and line items saved automatically while you work.</td>
+            <td>User actions</td>
+            <td>Save and resume unfinished orders. Drafts are stored only on your device and are not synced to the cloud.</td>
+        </tr>
+        <tr>
+            <td>App Preferences</td>
+            <td>Theme, currency, and a local cache of your business profile.</td>
+            <td>User settings</td>
+            <td>Consistent app experience and offline access.</td>
+        </tr>
+        <tr>
+            <td>Support Communications</td>
+            <td>Your email address and the contents of messages you send to support or through "Report a problem".</td>
+            <td>You</td>
+            <td>Respond to questions, investigate bugs, and process privacy requests.</td>
+        </tr>
+        <tr>
+            <td>Technical Log Data</td>
+            <td>IP address, device and app version, timestamps, and request metadata processed by Firebase, Cloudinary, and Cloudflare when the app communicates with them.</td>
+            <td>Automatic (network requests)</td>
+            <td>Security, abuse prevention, and service diagnostics. We do not use this data for advertising or analytics.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>3. How We Use Your Data</h2>
+    <ul>
+        <li><strong>Core Functionality:</strong> Provide product catalog, client management, order tracking, invoicing, and analytics.</li>
+        <li><strong>Document Generation:</strong> Create PDF invoices, product catalog PDFs, cart summary PDFs, and business card images.</li>
+        <li><strong>Cloud Sync:</strong> Back up and synchronize your data across devices via Firebase Firestore.</li>
+        <li><strong>Image Storage:</strong> Host product images and logos via Cloudinary for fast delivery.</li>
+        <li><strong>Account Security:</strong> Authenticate users, verify email addresses, enable password reset, and re-authenticate before sensitive actions such as account deletion.</li>
+        <li><strong>Offline Access:</strong> Use a local Room database so the app keeps working without a connection.</li>
+        <li><strong>Support:</strong> Respond to your questions, bug reports, and privacy requests.</li>
+    </ul>
+    <p>We do not use your data for advertising, profiling, or marketing communications.</p>
+
+    <h2>4. Data Storage &amp; Security</h2>
+    <div class="highlight-box">
+        <strong>We use industry-standard security measures, but no system is completely secure.</strong>
+    </div>
+    <ul>
+        <li><strong>In Transit:</strong> Network communication with Firebase and Cloudinary uses TLS/HTTPS.</li>
+        <li><strong>At Rest:</strong> Firebase Firestore (Google Cloud) and Cloudinary encrypt data at rest according to their respective security documentation.</li>
+        <li><strong>Local Storage:</strong> The app stores data in an Android Room database and in SharedPreferences inside app-private storage. The Room database is not separately encrypted at the database level; it relies on Android's app sandbox and, where enabled, the device's built-in storage encryption. Avoid using the app on rooted or compromised devices.</li>
+        <li><strong>Authentication:</strong> Firebase Authentication with email verification and Google Sign-In. Passwords are managed by Firebase and are never stored by the app.</li>
+        <li><strong>Access Control:</strong> We use Firebase security rules intended to limit Cloud Firestore access to the authenticated account that owns the data.</li>
+        <li><strong>Images:</strong> Product images and logos are stored in Cloudinary and served through public URLs. Anyone with the URL can view the image, so do not upload images containing sensitive personal or confidential information.</li>
+        <li><strong>Exported and Cached Files:</strong> Invoices are saved to your device's Downloads folder, and catalog, cart, and business card files are generated in the app's cache for sharing. These files can remain on your device after you sign out or delete your account and are not removed automatically by account deletion. Delete them manually if you no longer need them.</li>
+        <li><strong>Android Backup:</strong> If device backup is enabled on your phone, Android may back up app preferences (including your business profile fields stored locally) to your Google account. The local database, draft orders, and images are excluded from this backup in the app's backup rules.</li>
+    </ul>
+
+    <h2>5. Data Sharing</h2>
+    <p>We do <strong>not</strong> sell your personal information. Data is shared only with service providers essential to app functionality, or when you direct us to share it:</p>
+    <table class="data-table">
+        <thead>
+        <tr><th>Provider</th><th>Purpose</th><th>Data Involved</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Firebase / Google Cloud</td>
+            <td>Authentication and Cloud Firestore database</td>
+            <td>Account information, business data, clients, products, orders, cart, and Cloudinary image IDs</td>
+        </tr>
+        <tr>
+            <td>Cloudinary</td>
+            <td>Image storage and delivery</td>
+            <td>Product images and business logo (served via public URLs)</td>
+        </tr>
+        <tr>
+            <td>Cloudflare</td>
+            <td>Automated server-side image cleanup (Cloudflare Workers)</td>
+            <td>Firebase ID token, user ID, and Cloudinary asset IDs sent to perform deletion</td>
+        </tr>
+        <tr>
+            <td>Google Play Services</td>
+            <td>Google Sign-In</td>
+            <td>Google account credentials handled by Google (name, email, and profile identifier)</td>
+        </tr>
+        <tr>
+            <td>Google (Android Backup)</td>
+            <td>Optional device backup of app preferences</td>
+            <td>Business profile fields and app preferences stored in SharedPreferences; not the local database or images</td>
+        </tr>
+        <tr>
+            <td>Google (Gmail)</td>
+            <td>Support and privacy request email</td>
+            <td>Your email address and the contents of your message</td>
+        </tr>
+        </tbody>
+    </table>
+    <p>We do not share data with advertising networks, analytics providers, or data brokers.</p>
+    <p><strong>User-directed sharing:</strong> When you share an invoice, catalog, cart summary, or business card through another app (such as email or WhatsApp), that app receives the file you chose to share and handles it under its own privacy policy. This is initiated by you, not by us.</p>
+
+    <h2>6. Your Rights &amp; Controls</h2>
+    <h3>Access &amp; Modify</h3>
+    <p>You can view and edit your business profile, clients, products, and orders directly in the app at any time.</p>
+
+    <h3>Export Your Data</h3>
+    <p>You can generate PDF invoices, product catalog PDFs, and cart summary PDFs, and share business card images from within the app. These exports contain the data you choose to include and are saved to your device or shared at your direction.</p>
+
+    <h3>Delete Your Account</h3>
+    <p>You can permanently delete your account from the app: open <strong>Account → Settings → Dangerous Zone → Delete Account</strong>, type DELETE, and confirm with your password or Google account.</p>
+    <p>If you cannot complete the in-app confirmation, email us at <a href="mailto:studios.2core@gmail.com">studios.2core@gmail.com</a> from the address linked to your account, and we will verify and delete the account for you.</p>
+    <p>Account deletion:</p>
+    <ul>
+        <li>Removes your Firestore user document and its subcollections (products, clients, orders, cart, and categories). Draft orders exist only on your device.</li>
+        <li>Deletes your product images and business logo from Cloudinary through automated server-side cleanup. If any cleanup fails, contact us and we will finish it.</li>
+        <li>Clears all data from the local Room database on your device and deletes your account-specific preferences. Non-account preferences such as theme and currency may remain on the device.</li>
+        <li>Deletes your authentication account and signs you out.</li>
+        <li>Does <strong>not</strong> delete PDFs or images you saved to Downloads or shared with others. Please delete those manually.</li>
+    </ul>
+    <p class="warning-box">Account deletion is irreversible. Once your data is deleted, it cannot be recovered.</p>
+
+    <h3>Data Retention</h3>
+    <p>We retain your data as long as your account is active. When you delete your account, we remove app-managed data from live systems, except for any Cloudinary images whose deletion failed (as described above). Residual copies may remain in provider backups or logs for up to 30 days before being deleted through the providers' standard lifecycle. Exported files on your device are not affected. Support emails are kept only as long as needed to resolve your request.</p>
+
+    <h3>Additional Rights</h3>
+    <p>Depending on where you live (including the EEA, UK, and India), you may also have the right to request a copy of your data, correct inaccurate data, restrict or object to certain processing, withdraw consent, or lodge a complaint with your data protection authority. To exercise these rights, contact us using the details below.</p>
+
+    <h2>7. Children's Privacy</h2>
+    <p>MyManager is not directed to children under 13 (or a higher age if required by your local law). We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us and we will delete it.</p>
+
+    <h2>8. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. The current version will always be available at this URL and linked in the app under <strong>Account → Settings → Help &amp; Support → Privacy Policy</strong>. When we make material changes, we will update the "Last Updated" date and, where required, provide additional notice. Continued use of the app after changes constitutes acceptance.</p>
+
+    <h2>9. Legal Basis (GDPR)</h2>
+    <p>For users in the European Economic Area and the UK, our legal bases for processing are:</p>
+    <ul>
+        <li><strong>Contract Performance:</strong> Providing the app's core features, including account, catalog, orders, and invoicing.</li>
+        <li><strong>Legitimate Interest:</strong> Security, fraud prevention, abuse prevention, and service diagnostics.</li>
+        <li><strong>Consent:</strong> Optional business profile details, images, and support communications; you can remove this data at any time.</li>
+    </ul>
+    <p>Google and Cloudinary may process data in countries other than yours using appropriate safeguards such as standard contractual clauses. Cloudflare processes cleanup requests and may do so in the region nearest to you. We do not use your data for marketing.</p>
+
+    <div class="contact-box">
+        <h2>Contact Us</h2>
+        <p>Questions about this Privacy Policy, your data, or an account deletion request?</p>
+        <p style="margin-top: 1rem; font-size: 1.1rem;">
+            <a href="mailto:studios.2core@gmail.com?subject=Privacy%20Request">studios.2core@gmail.com</a>
+        </p>
+        <p style="margin-top: 1rem; font-size: 0.95rem;">Please use the subject line "Privacy Request" so we can route your message. We aim to respond within 1-3 days.</p>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 MyManager. All rights reserved.</p>
+    </footer>
+</div>
+</body>
+</html>

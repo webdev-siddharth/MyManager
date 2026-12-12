@@ -23,6 +23,7 @@ val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
 
 val cloudinaryCloudName = localProps.getProperty("CLOUDINARY_CLOUD_NAME", "")
 val cloudinaryUploadPreset = localProps.getProperty("CLOUDINARY_UPLOAD_PRESET", "")
+val cleanupWorkerUrl = localProps.getProperty("CLEANUP_WORKER_URL", "")
 
 android {
     namespace = "com.core2studio.mymanager"
@@ -31,11 +32,12 @@ android {
         applicationId = "com.core2studio.mymanager"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.1"
+        versionCode = 5
+        versionName = "2.2.0"
 
         buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"$cloudinaryCloudName\"")
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"$cloudinaryUploadPreset\"")
+        buildConfigField("String", "CLEANUP_WORKER_URL", "\"$cleanupWorkerUrl\"")
     }
 
     signingConfigs {
@@ -119,6 +121,18 @@ androidComponents {
         }
         check(rootProject.file("app/google-services.json").exists()) {
             "app/google-services.json is missing; the Google Services plugin was not applied."
+        }
+    }
+}
+
+// Fail a release build (not debug) if the image-cleanup endpoint is missing,
+// so we never ship an APK that leaves Cloudinary assets behind on deletion.
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease" || name == "installRelease") {
+        doFirst {
+            check(cleanupWorkerUrl.isNotBlank()) {
+                "CLEANUP_WORKER_URL must be set in local.properties to build a release."
+            }
         }
     }
 }

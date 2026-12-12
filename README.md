@@ -35,19 +35,29 @@ An all-in-one Android business management app for small business owners and free
    ```
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_UPLOAD_PRESET=your_upload_preset
+   CLEANUP_WORKER_URL=https://mymanager-cleanup.<subdomain>.workers.dev
    ```
 4. Open in Android Studio and sync Gradle
 5. Run on device or emulator (min SDK 26)
 
-## Cloud Functions
+## Cloudinary Cleanup Worker
 
-The `functions/` directory contains Firebase Cloud Functions for Cloudinary image cleanup on product and account deletion.
+The `worker/` directory contains a Cloudflare Worker that deletes Cloudinary
+assets when a product or account is deleted. It verifies the caller's Firebase
+ID token and signs Cloudinary requests with an API secret stored as a Worker
+secret, so the secret never ships in the APK.
 
-```bash
-cd functions
-npm install
-firebase deploy
-```
+See [`worker/README.md`](worker/README.md) for deployment. The `functions/`
+directory contains an equivalent Firebase implementation that requires the
+Blaze plan; deploy only one of them.
+
+## Website & Privacy Policy
+
+The `website/` directory contains the Cloudflare Worker for the future
+MyManager website (`mymanager`). For now it serves only the privacy policy
+from `website/public/privacy-policy.html`, at
+https://mymanager.2corestudio.workers.dev/privacy-policy.html — the URL
+the app links to. See [`website/README.md`](website/README.md).
 
 ## Build
 
@@ -66,8 +76,8 @@ $env:KEYSTORE_PASSWORD = "<keystore password>"
 ```
 
 The build fails fast with a clear error if `KEYSTORE_PASSWORD` is not set, or if
-`CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_UPLOAD_PRESET` are missing from
-`local.properties` when building a release.
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET`, or `CLEANUP_WORKER_URL`
+are missing from `local.properties` when building a release.
 
 ## License
 

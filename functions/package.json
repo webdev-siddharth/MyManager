@@ -2,7 +2,7 @@
   "name": "mymanager-functions",
   "description": "Firebase Cloud Functions for MyManager",
   "engines": {
-    "node": "18"
+    "node": "22"
   },
   "main": "index.js",
   "dependencies": {

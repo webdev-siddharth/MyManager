@@ -57,6 +57,7 @@ class MyManagerViewModelFactory(
                     cloudinaryStorage = app.cloudinaryStorage,
                     shareGenerator = app.productShareGenerator,
                     userProfileRepository = app.userProfileRepository,
+                    cloudCleanupClient = app.cloudCleanupClient,
                     context = app
                 ) as T
             }
@@ -104,6 +105,7 @@ class MyManagerViewModelFactory(
                     firestoreUserRepository = app.firestoreUserRepository,
                     database = app.database,
                     cloudinaryStorage = app.cloudinaryStorage,
+                    cloudCleanupClient = app.cloudCleanupClient,
                     context = app
                 ) as T
             }

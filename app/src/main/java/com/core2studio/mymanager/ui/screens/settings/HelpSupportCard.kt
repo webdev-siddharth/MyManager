@@ -41,7 +41,7 @@ import androidx.core.net.toUri
 import com.core2studio.mymanager.R
 import com.core2studio.mymanager.ui.components.MyManagerCard
 
-const val PRIVACY_POLICY_URL = "https://webdev-siddharth.github.io/MyManager/privacy-policy.html"
+const val PRIVACY_POLICY_URL = "https://mymanager.2corestudio.workers.dev/privacy-policy.html"
 
 private const val SUPPORT_EMAIL = "studios.2core@gmail.com"
 

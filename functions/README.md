@@ -1,4 +1,8 @@
-# Cloud Functions
+# Cloud Functions (alternative)
+
+> **Not currently deployed.** The app uses the Cloudflare Worker in `worker/`
+> instead, because Firebase Cloud Functions require the Blaze plan. This
+> directory is kept as an alternative implementation; do not deploy both.
 
 Firebase Cloud Functions for MyManager.
 

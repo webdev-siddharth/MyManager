@@ -27,6 +27,13 @@ class AuthRepository {
 
     val userId: String? get() = auth.currentUser?.uid
 
+    /** Fresh ID token for authenticating server-side cleanup calls. */
+    suspend fun getIdToken(): Result<String> = runCatching {
+        val user = auth.currentUser ?: throw IllegalStateException("No user signed in")
+        user.getIdToken(true).await().token
+            ?: throw IllegalStateException("Could not obtain ID token")
+    }
+
     val userEmail: String? get() = auth.currentUser?.email
 
     val displayName: String? get() = auth.currentUser?.displayName

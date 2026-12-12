@@ -571,7 +571,8 @@
     <string name="account_deleting">Deleting account…</string>
     <string name="account_not_signed_in">User not signed in</string>
     <string name="account_reauth_failed">Re-authentication failed: %1$s</string>
-    <string name="account_cloud_data_delete_failed">Could not delete your cloud data: %1$s. Nothing was removed locally — please try again.</string>
+    <string name="account_cloud_data_delete_failed">Could not delete your cloud data: %1$s. Nothing was removed locally - please try again.</string>
+<string name="account_image_cleanup_failed">Image cleanup: %1$s</string>
     <string name="account_delete_incomplete">Could not finish deleting your account: %1$s. Please try again.</string>
     <string name="account_local_data_failed">Local database: %1$s</string>
     <string name="account_deleted_success">Account deleted successfully</string>

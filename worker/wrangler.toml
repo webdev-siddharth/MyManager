@@ -1,0 +1,9 @@
+name = "mymanager-cleanup"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true
+
+[vars]
+FIREBASE_PROJECT_ID = "core-2-studio"

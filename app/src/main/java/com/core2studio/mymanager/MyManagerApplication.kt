@@ -125,6 +125,12 @@ class MyManagerApplication : Application() {
         )
     }
 
+    val cloudCleanupClient: com.core2studio.mymanager.data.storage.CloudCleanupClient by lazy {
+        com.core2studio.mymanager.data.storage.CloudCleanupClient(
+            baseUrl = BuildConfig.CLEANUP_WORKER_URL
+        )
+    }
+
     val themeMode = mutableIntStateOf(0)
     val currencyCode = mutableStateOf(com.core2studio.mymanager.data.utils.CurrencyUtils.DEFAULT_CURRENCY)
 

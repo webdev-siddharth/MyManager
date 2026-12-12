@@ -11,6 +11,7 @@ import com.core2studio.mymanager.data.auth.AuthRepository
 import com.core2studio.mymanager.data.auth.UserProfileRepository
 import com.core2studio.mymanager.data.firestore.FirestoreUserRepository
 import com.core2studio.mymanager.data.local.MyManagerDatabase
+import com.core2studio.mymanager.data.storage.CloudCleanupClient
 import com.core2studio.mymanager.data.storage.CloudinaryStorage
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -48,6 +49,7 @@ class SettingsViewModel(
     private val firestoreUserRepository: FirestoreUserRepository,
     private val database: MyManagerDatabase,
     private val cloudinaryStorage: CloudinaryStorage,
+    private val cloudCleanupClient: CloudCleanupClient,
     private val context: MyManagerApplication
 ) : ViewModel() {
 
@@ -354,9 +356,21 @@ class SettingsViewModel(
                 return
             }
 
-            // 2. Cloudinary images are removed by the onProductDeleted and
-            //    onUserDeleted Cloud Functions. Those run server-side where the
-            //    API secret is available to sign the destroy requests.
+            // 2. Delete Cloudinary assets while the auth session is still valid.
+            //    The Worker verifies this ID token and only touches users/<uid>/.
+            //    A failure is reported as a warning: the account can still be
+            //    removed, and the images stay listed under the user's prefix.
+            val tokenRes = authRepository.getIdToken()
+            if (tokenRes.isFailure) {
+                val e = tokenRes.exceptionOrNull()
+                android.util.Log.e("SettingsViewModel", "Could not get ID token for image cleanup", e)
+                errors.add(context.getString(R.string.account_image_cleanup_failed, e?.message ?: ""))
+            } else {
+                cloudCleanupClient.deleteUserAssets(tokenRes.getOrThrow()).onFailure { e ->
+                    android.util.Log.e("SettingsViewModel", "Failed to delete Cloudinary assets", e)
+                    errors.add(context.getString(R.string.account_image_cleanup_failed, e.message ?: ""))
+                }
+            }
 
             // 3. Remove the auth account. Only once this succeeds is it correct to
             //    report success or wipe the local database.

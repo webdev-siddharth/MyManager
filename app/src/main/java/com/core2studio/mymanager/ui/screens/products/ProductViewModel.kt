@@ -15,6 +15,7 @@ import com.core2studio.mymanager.data.local.entity.Product
 import com.core2studio.mymanager.data.repository.CategoryRepository
 import com.core2studio.mymanager.data.repository.ProductRepository
 import com.core2studio.mymanager.data.repository.ProductShareGenerator
+import com.core2studio.mymanager.data.storage.CloudCleanupClient
 import com.core2studio.mymanager.data.storage.CloudinaryStorage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ class ProductViewModel(
     private val firestoreProductRepository: FirestoreProductRepository,
     private val authRepository: AuthRepository,
     private val cloudinaryStorage: CloudinaryStorage,
+    private val cloudCleanupClient: CloudCleanupClient,
     private val shareGenerator: ProductShareGenerator,
     private val userProfileRepository: UserProfileRepository,
     private val context: MyManagerApplication,
@@ -178,32 +180,60 @@ class ProductViewModel(
                 imageUrls = newUrls,
                 cloudinaryPublicIds = newPublicIds
             )
-            firestoreProductRepository.updateProduct(uid, updated).onFailure { e ->
-                Log.e(TAG, "Failed to remove image", e)
-                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_update_failed, e.message ?: ""))
-            }
+            val removedPublicId = product.cloudinaryPublicIds.getOrNull(index)
+            firestoreProductRepository.updateProduct(uid, updated)
+                .onSuccess {
+                    if (removedPublicId != null) {
+                        deleteCloudAssets(listOf(removedPublicId))
+                    }
+                }
+                .onFailure { e ->
+                    Log.e(TAG, "Failed to remove image", e)
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_update_failed, e.message ?: ""))
+                }
         }
     }
 
     fun deleteProduct(product: Product) {
         viewModelScope.launch {
             val uid = authRepository.userId ?: return@launch
-            firestoreProductRepository.deleteProduct(uid, product).onFailure { e ->
-                Log.e(TAG, "Failed to delete product", e)
-                _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_delete_failed, e.message ?: ""))
-            }
+            firestoreProductRepository.deleteProduct(uid, product)
+                .onSuccess {
+                    deleteCloudAssets(product.cloudinaryPublicIds)
+                }
+                .onFailure { e ->
+                    Log.e(TAG, "Failed to delete product", e)
+                    _uiState.value = _uiState.value.copy(errorMessage = context.getString(R.string.product_delete_failed, e.message ?: ""))
+                }
         }
     }
 
     fun deleteProducts(products: List<Product>) {
         viewModelScope.launch {
             val uid = authRepository.userId ?: return@launch
+            val deletedPublicIds = mutableListOf<String>()
             products.forEach { product ->
-                firestoreProductRepository.deleteProduct(uid, product).onFailure { e ->
-                    Log.e(TAG, "Failed to delete product: ${product.name}", e)
-                }
+                firestoreProductRepository.deleteProduct(uid, product)
+                    .onSuccess {
+                        deletedPublicIds.addAll(product.cloudinaryPublicIds)
+                    }
+                    .onFailure { e ->
+                        Log.e(TAG, "Failed to delete product: ${product.name}", e)
+                    }
             }
+            deleteCloudAssets(deletedPublicIds)
         }
+    }
+
+    /** Best-effort removal of Cloudinary assets after their Firestore references are gone. */
+    private suspend fun deleteCloudAssets(publicIds: List<String>) {
+        if (publicIds.isEmpty()) return
+        val token = authRepository.getIdToken().getOrElse { e ->
+            Log.w(TAG, "Skipping Cloudinary cleanup: no ID token", e)
+            return
+        }
+        cloudCleanupClient.deleteAssets(token, publicIds)
+            .onFailure { e -> Log.w(TAG, "Cloudinary cleanup failed", e) }
     }
 
     fun updateProduct(product: Product) {
